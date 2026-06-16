@@ -93,7 +93,7 @@ body {
 input, textarea {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--gris-borde);
+  border: 1px solid var(--amarillo-oscuro);
   border-radius: 6px;
   margin-bottom: 10px;
   transition: 0.2s;
@@ -124,7 +124,7 @@ th, td {
 }
 
 tbody tr:hover {
-  background-color: #fafafa;
+  background-color: #d89c00;
 }
 
 /* Resumen financiero */

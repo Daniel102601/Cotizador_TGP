@@ -451,11 +451,21 @@ function Cotizador() {
             {items.map((item, index) => (
               <tr key={index}>
                 <td style={{ textAlign: "center" }}>{index + 1}</td>
-                <td>
+                  <td style={{ minWidth: "350px" }}>
                   <input
-                    style={{ width: "100%" }}
+                    style={{
+                      width: "100%",
+                      padding: "10px",
+                      fontSize: "15px"
+                    }}
                     value={item.descripcion}
-                    onChange={(e) => actualizarItem(index, "descripcion", e.target.value)}
+                    onChange={(e) =>
+                      actualizarItem(
+                        index,
+                        "descripcion",
+                        e.target.value
+                      )
+                    }
                   />
                 </td>
                 <td>
@@ -466,32 +476,57 @@ function Cotizador() {
                     onChange={(e) => actualizarItem(index, "cantidad", e.target.value)}
                   />
                 </td>
-                <td>
-                  <input
-                    type="number"
-                    style={{ width: "100%" }}
-                    value={item.valorUnitario}
-                    onChange={(e) => actualizarItem(index, "valorUnitario", e.target.value)}
-                  />
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>{formatoMoneda(calcularTotalItem(item))}</td>
-                <td style={{ whiteSpace: "nowrap", textAlign: "center" }}>
-                  <button 
-                    className="boton-item" 
-                    title="Insertar ítem abajo"
-                    onClick={() => insertarItemAbajo(index)}
-                    style={{ marginRight: "5px", padding: "5px 10px", backgroundColor: "#4caf50", color: "white", border: "none", borderRadius: "4px" }}
+               <td style={{ minWidth: "140px" }}>
+                <input
+                  type="number"
+                  value={item.valorUnitario}
+                  onChange={(e) =>
+                    actualizarItem(index, "valorUnitario", e.target.value)
+                  }
+                  style={{
+                    width: "140px",
+                    minWidth: "140px",
+                    padding: "8px",
+                    fontSize: "16px",
+                    textAlign: "right"
+                  }}
+                />
+              </td>
+                <td
+                    style={{
+                      minWidth: "180px",
+                      textAlign: "right",
+                      whiteSpace: "nowrap",
+                      fontWeight: "700",
+                      fontSize: "15px"
+                    }}
                   >
-                    +
-                  </button>
-                  <button 
-                    className="boton-item" 
-                    title="Eliminar este ítem"
-                    onClick={() => eliminarItem(index)}
-                    style={{ padding: "5px 10px", backgroundColor: "#d32f2f", color: "white", border: "none", borderRadius: "4px" }}
+                    {formatoMoneda(calcularTotalItem(item))}
+                  </td>
+                  <td
+                    style={{
+                      minWidth: "130px",
+                      whiteSpace: "nowrap",
+                      textAlign: "center"
+                    }}
                   >
-                    X
-                  </button>
+                  <td
+                    style={{
+                      minWidth: "100px",
+                      textAlign: "center"
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        gap: "5px"
+                      }}
+                    >
+                      <button>➕</button>
+                      <button>🗑️</button>
+                    </div>
+                  </td>
                 </td>
               </tr>
             ))}
