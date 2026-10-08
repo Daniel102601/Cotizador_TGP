@@ -1,0 +1,1335 @@
+/* =========================================================
+   CONSTRUCCIONES TGP SAS
+   MÓDULO: CUENTAS DE COBRO
+   INTERFAZ CORPORATIVA
+========================================================= */
+
+:root {
+  /* =======================================================
+     IDENTIDAD TGP
+  ======================================================= */
+
+  --tgp-black: #111111;
+  --tgp-black-2: #1a1a1a;
+
+  --tgp-yellow: #e6b800;
+  --tgp-yellow-soft: #f5df82;
+
+  --tgp-bg: #f4f5f6;
+  --tgp-white: #ffffff;
+
+  --tgp-text: #171717;
+  --tgp-text-2: #555555;
+  --tgp-text-3: #888888;
+
+  --tgp-border: #e1e2e4;
+  --tgp-border-dark: #cfd1d4;
+
+  --tgp-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.045);
+
+  --tgp-shadow-hover:
+    0 12px 30px rgba(0, 0, 0, 0.085);
+
+  --tgp-radius: 10px;
+
+  --tgp-transition: 180ms ease;
+
+
+  /* =======================================================
+     CONTROL GLOBAL DE TIPOGRAFÍA
+
+     1     = tamaño normal
+     0.90  = 10% más pequeño
+     1.10  = 10% más grande
+     1.20  = 20% más grande
+  ======================================================= */
+
+  --tgp-font-scale: 1.20;
+}
+
+
+/* =========================================================
+   PÁGINA PRINCIPAL
+========================================================= */
+
+.cuentas-cobro-page {
+  min-height: 100vh;
+
+  padding: 28px !important;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f8f8f880 0%,
+      #171f2788 100%
+    );
+
+  color: var(--tgp-text);
+
+  font-family:
+    Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  overflow-x: hidden;
+}
+
+
+/* =========================================================
+   ENCABEZADO
+========================================================= */
+
+.cuentas-header {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 25px;
+
+  padding: 24px 26px !important;
+
+  margin-bottom: 25px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #111111 0%,
+      #1b1b1b 100%
+    );
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.13);
+
+  overflow: hidden;
+}
+
+.cuentas-header::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 4px;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--tgp-yellow),
+      #f2ce35,
+      var(--tgp-yellow)
+    );
+}
+
+.cuentas-header::after {
+  content: "";
+
+  position: absolute;
+
+  right: -85px;
+  top: -100px;
+
+  width: 260px;
+  height: 260px;
+
+  border: 1px solid rgba(255, 255, 255, 0.055);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.cuentas-header-info {
+  position: relative;
+
+  z-index: 2;
+
+  min-width: 0;
+}
+
+.cuentas-header-info h1 {
+  margin: 0 !important;
+
+  color: #ffffff !important;
+
+  font-size:
+    calc(29px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.15;
+
+  font-weight: 800;
+
+  letter-spacing: -0.6px;
+}
+
+.cuentas-header-info h1::before {
+  content: "GESTIÓN FINANCIERA";
+
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: var(--tgp-yellow);
+
+  font-size:
+    calc(8px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.2;
+
+  font-weight: 800;
+
+  letter-spacing: 1.7px;
+}
+
+.cuentas-header-info p {
+  margin: 7px 0 0 !important;
+
+  color:
+    rgba(255,255,255,.57) !important;
+
+  font-size:
+    calc(12px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.4;
+}
+
+
+/* =========================================================
+   BUSCADOR
+========================================================= */
+
+.cuentas-search {
+  position: relative;
+
+  z-index: 2;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  min-width: 420px;
+}
+
+.cuentas-search::before {
+  content: "⌕";
+
+  position: absolute;
+
+  left: 13px;
+
+  color: #888888;
+
+  font-size:
+    calc(18px * var(--tgp-font-scale)) !important;
+
+  pointer-events: none;
+
+  z-index: 3;
+}
+
+.cuentas-search input {
+  width: 330px !important;
+
+  box-sizing: border-box;
+
+  padding:
+    11px
+    13px
+    11px
+    36px;
+
+  border:
+    1px solid rgba(255,255,255,.16) !important;
+
+  border-radius: 7px;
+
+  outline: none;
+
+  background:
+    rgba(255,255,255,.08) !important;
+
+  color: #ffffff !important;
+
+  font-family: inherit;
+
+  font-size:
+    calc(11px * var(--tgp-font-scale)) !important;
+
+  transition:
+    border-color var(--tgp-transition),
+    background var(--tgp-transition),
+    box-shadow var(--tgp-transition);
+}
+
+.cuentas-search input::placeholder {
+  color:
+    rgba(255,255,255,.42);
+
+  font-size:
+    calc(11px * var(--tgp-font-scale));
+}
+
+.cuentas-search input:focus {
+  border-color:
+    rgba(230,184,0,.7) !important;
+
+  background:
+    rgba(255,255,255,.11) !important;
+
+  box-shadow:
+    0 0 0 3px rgba(230,184,0,.09);
+}
+
+
+/* =========================================================
+   BOTÓN PRINCIPAL
+========================================================= */
+
+.btn_primary {
+  position: relative;
+
+  border:
+    1px solid #d0a500 !important;
+
+  border-radius: 7px;
+
+  padding:
+    11px 16px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f1ca2b,
+      #d6a900
+    ) !important;
+
+  color:
+    #111111 !important;
+
+  font-family: inherit;
+
+  font-size:
+    calc(11px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.2;
+
+  font-weight: 800;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 15px rgba(0,0,0,.16);
+
+  transition:
+    transform var(--tgp-transition),
+    filter var(--tgp-transition),
+    box-shadow var(--tgp-transition);
+}
+
+.btn_primary:hover {
+  transform:
+    translateY(-2px);
+
+  filter:
+    brightness(1.05);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,.2);
+}
+
+.btn_primary:active {
+  transform:
+    translateY(0);
+}
+
+
+/* =========================================================
+   LISTADO
+========================================================= */
+
+.cuentas-cobro-page > div:nth-of-type(2) {
+  width: 100%;
+}
+
+.cuenta-card {
+  position: relative;
+
+  padding:
+    18px 19px !important;
+
+  margin-bottom:
+    11px !important;
+
+  border:
+    1px solid var(--tgp-border) !important;
+
+  border-radius:
+    var(--tgp-radius);
+
+  background:
+    linear-gradient(
+      180deg,
+      #242423f8 0%,
+      #1b1b1bc9 100%
+    ) !important;
+
+  box-shadow:
+    var(--tgp-shadow);
+
+  transition:
+    transform var(--tgp-transition),
+    box-shadow var(--tgp-transition),
+    border-color var(--tgp-transition);
+
+  overflow: hidden;
+}
+
+.cuenta-card::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+
+  width: 3px;
+  height: 100%;
+
+  background:
+    var(--tgp-yellow);
+
+  opacity: .15;
+
+  transition:
+    opacity var(--tgp-transition);
+}
+
+.cuenta-card:hover {
+  transform:
+    translateY(-2px);
+
+  border-color:
+    var(--tgp-border-dark) !important;
+
+  box-shadow:
+    var(--tgp-shadow-hover);
+}
+
+.cuenta-card:hover::before {
+  opacity: 1;
+}
+
+
+/* =========================================================
+   DATOS DE CUENTA
+========================================================= */
+
+.cuenta-card > strong {
+  display: inline-block;
+
+  margin-bottom: 7px;
+
+  padding:
+    5px 9px;
+
+  border-radius: 5px;
+
+  background:
+    #171717;
+
+  color:
+    var(--tgp-yellow);
+
+  font-size:
+    calc(11px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.2;
+
+  font-weight: 800;
+
+  letter-spacing: .4px;
+}
+
+.cuenta-card > p {
+  margin:
+    6px 0 !important;
+
+  color:
+    var(--tgp-white);
+
+  font-size:
+    calc(11px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.45;
+}
+
+.cuenta-card > p:last-of-type {
+  font-weight: 700;
+
+  color:
+    var(--tgp-white);
+}
+
+
+/* =========================================================
+   BOTONES
+========================================================= */
+
+.btn_action,
+.btn-action {
+  border:
+    1px solid var(--tgp-border-dark) !important;
+
+  border-radius: 6px;
+
+  padding:
+    7px 10px;
+
+  background:
+    #ffffff !important;
+
+  color:
+    #000000 !important;
+
+  font-family: inherit;
+
+  font-size:
+    calc(9px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.25;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    background var(--tgp-transition),
+    border-color var(--tgp-transition),
+    color var(--tgp-transition),
+    transform var(--tgp-transition);
+}
+
+.btn_action:hover,
+.btn-action:hover {
+  transform:
+    translateY(-1px);
+
+  background:
+    #f5f5f5 !important;
+
+  border-color:
+    #c5c6c8 !important;
+
+  color:
+    #e0d7d7 !important;
+}
+
+
+/* =========================================================
+   PDF
+========================================================= */
+
+.cuenta-card > button:nth-of-type(3) {
+  background:
+    #111111 !important;
+
+  border-color:
+    #111111 !important;
+
+  color:
+    #ffffff !important;
+}
+
+.cuenta-card > button:nth-of-type(3):hover {
+  color:
+    var(--tgp-yellow) !important;
+}
+
+
+/* =========================================================
+   ESTADOS
+========================================================= */
+
+.cuenta-estado-actions {
+  display: flex !important;
+
+  flex-wrap: wrap;
+
+  gap: 6px !important;
+
+  margin-top:
+    11px !important;
+
+  padding-top:
+    10px;
+
+  border-top:
+    1px solid #eeeeee;
+}
+
+.cuenta-estado-actions .btn-action {
+  background:
+    #f7f7f7 !important;
+
+  color:
+    #686868 !important;
+}
+
+.cuenta-estado-actions .btn-action:hover {
+  background:
+    #ececec !important;
+
+  color:
+    #222222 !important;
+}
+
+.cuenta-estado-actions .btn-action:disabled {
+  opacity:
+    .38;
+
+  cursor:
+    not-allowed;
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.cuentas-cobro-page
+div[style*="position: fixed"] {
+  z-index: 1000 !important;
+
+  backdrop-filter:
+    blur(5px);
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+> div {
+  border-radius:
+    12px !important;
+
+  border:
+    1px solid rgba(255,255,255,.09);
+
+  box-shadow:
+    0 25px 80px rgba(0,0,0,.32);
+
+  background:
+    #ffffff !important;
+
+  color:
+    #181818 !important;
+}
+
+
+/* =========================================================
+   TIPOGRAFÍA GENERAL DEL MODAL
+========================================================= */
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+h2 {
+  margin-top: 0;
+
+  color:
+    #f1ecec;
+
+  font-size:
+    calc(21px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.2;
+
+  font-weight:
+    800;
+
+  letter-spacing:
+    -.3px;
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+h3 {
+  color:
+    #4d4d4d;
+
+  font-size:
+    calc(10px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.25;
+
+  font-weight:
+    800;
+
+  letter-spacing:
+    1px;
+
+  text-transform:
+    uppercase;
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+p {
+  font-size:
+    calc(11px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.45;
+}
+
+
+/* =========================================================
+   FORMULARIOS
+========================================================= */
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+label {
+  display: block;
+
+  margin-bottom:
+    6px;
+
+  color:
+    #666666;
+
+  font-size:
+    calc(10px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.3;
+
+  font-weight:
+    700;
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+input,
+.cuentas-cobro-page
+div[style*="position: fixed"]
+select,
+.cuentas-cobro-page
+div[style*="position: fixed"]
+textarea {
+  border:
+    1px solid #d9dadc !important;
+
+  border-radius:
+    6px;
+
+  background:
+    #ffffff !important;
+
+  color:
+    #222222 !important;
+
+  outline:
+    none;
+
+  font-family:
+    inherit;
+
+  font-size:
+    calc(11px * var(--tgp-font-scale)) !important;
+
+  line-height: 1.4;
+
+  transition:
+    border-color var(--tgp-transition),
+    box-shadow var(--tgp-transition);
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+input::placeholder,
+.cuentas-cobro-page
+div[style*="position: fixed"]
+textarea::placeholder {
+  font-size:
+    calc(11px * var(--tgp-font-scale));
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+input:focus,
+.cuentas-cobro-page
+div[style*="position: fixed"]
+select:focus,
+.cuentas-cobro-page
+div[style*="position: fixed"]
+textarea:focus {
+  border-color:
+    #c4a31e !important;
+
+  box-shadow:
+    0 0 0 3px rgba(230,184,0,.10);
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+textarea {
+  resize:
+    vertical;
+}
+
+
+/* =========================================================
+   SERVICIOS
+========================================================= */
+
+.servicio-row {
+  position: relative;
+}
+
+.servicio-row input {
+  min-width: 0;
+
+  font-size:
+    calc(10px * var(--tgp-font-scale)) !important;
+}
+
+.servicio-row span {
+  font-size:
+    calc(10px * var(--tgp-font-scale)) !important;
+
+  font-weight:
+    800;
+
+  color:
+    #333333;
+}
+
+.servicio-row button {
+  border:
+    1px solid #dddddd !important;
+
+  border-radius:
+    6px;
+
+  background:
+    #ffffff !important;
+
+  color:
+    #777777 !important;
+
+  font-size:
+    calc(10px * var(--tgp-font-scale)) !important;
+
+  cursor:
+    pointer;
+
+  transition:
+    background var(--tgp-transition),
+    color var(--tgp-transition);
+}
+
+.servicio-row button:hover {
+  background:
+    #eeeeee !important;
+
+  color:
+    #222222 !important;
+}
+
+
+/* =========================================================
+   TABLA DEL DETALLE
+========================================================= */
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+table {
+  width:
+    100%;
+
+  border-collapse:
+    collapse;
+
+  overflow:
+    hidden;
+
+  border-radius:
+    7px;
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+th {
+  padding:
+    10px 8px;
+
+  background:
+    #151515;
+
+  color:
+    var(--tgp-yellow);
+
+  font-size:
+    calc(8px * var(--tgp-font-scale)) !important;
+
+  line-height:
+    1.25;
+
+  font-weight:
+    800;
+
+  text-transform:
+    uppercase;
+
+  letter-spacing:
+    .4px;
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+td {
+  padding:
+    9px 8px;
+
+  border-bottom:
+    1px solid #e8e8e8;
+
+  color:
+    #4a4a4a;
+
+  font-size:
+    calc(9px * var(--tgp-font-scale)) !important;
+
+  line-height:
+    1.4;
+}
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+tbody tr:hover td {
+  background:
+    #fafafa;
+}
+
+
+/* =========================================================
+   LÍNEAS
+========================================================= */
+
+.cuentas-cobro-page
+div[style*="position: fixed"] hr {
+  margin:
+    20px 0;
+
+  border:
+    0;
+
+  border-top:
+    1px solid #e6e6e6;
+}
+
+
+/* =========================================================
+   BOTONES DENTRO DE MODALES
+========================================================= */
+
+.cuentas-cobro-page
+div[style*="position: fixed"]
+button {
+  font-family:
+    inherit;
+
+  font-size:
+    calc(10px * var(--tgp-font-scale)) !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .cuentas-cobro-page {
+    padding:
+      18px !important;
+  }
+
+  .cuentas-header {
+    flex-wrap:
+      wrap;
+  }
+
+  .cuentas-search {
+    min-width:
+      100%;
+  }
+
+  .cuentas-search input {
+    width:
+      100% !important;
+  }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE - MÓVIL
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .cuentas-cobro-page {
+    padding:
+      12px !important;
+  }
+
+
+  /* -------------------------------------------------------
+     HEADER
+  ------------------------------------------------------- */
+
+  .cuentas-header {
+
+    flex-direction:
+      column;
+
+    align-items:
+      stretch;
+
+    gap:
+      14px;
+
+    padding:
+      20px !important;
+  }
+
+  .cuentas-header-info h1 {
+    font-size:
+      calc(24px * var(--tgp-font-scale)) !important;
+  }
+
+  .cuentas-header-info p {
+    font-size:
+      calc(12px * var(--tgp-font-scale)) !important;
+  }
+
+
+  /* -------------------------------------------------------
+     BUSCADOR
+  ------------------------------------------------------- */
+
+  .cuentas-search {
+
+    flex-direction:
+      column;
+
+    align-items:
+      stretch;
+
+    min-width:
+      0;
+
+    width:
+      100%;
+  }
+
+  .cuentas-search input {
+
+    width:
+      100% !important;
+
+    font-size:
+      calc(11px * var(--tgp-font-scale)) !important;
+  }
+
+  .cuentas-search .btn_primary {
+
+    width:
+      100%;
+
+  }
+
+
+  /* -------------------------------------------------------
+     TARJETAS
+  ------------------------------------------------------- */
+
+  .cuenta-card {
+
+    width:
+      100% !important;
+
+    box-sizing:
+      border-box;
+
+    padding:
+      15px !important;
+
+  }
+
+  .cuenta-card > strong {
+
+    font-size:
+      calc(12px * var(--tgp-font-scale)) !important;
+
+  }
+
+  .cuenta-card > p {
+
+    font-size:
+      calc(11px * var(--tgp-font-scale)) !important;
+
+    overflow-wrap:
+      anywhere;
+
+  }
+
+
+  /* -------------------------------------------------------
+     BOTONES
+  ------------------------------------------------------- */
+
+  .cuenta-card > button {
+
+    margin-top:
+      5px;
+
+    min-height:
+      34px;
+
+  }
+
+  .cuenta-card .btn-action,
+  .cuenta-card .btn_action {
+
+    font-size:
+      calc(10px * var(--tgp-font-scale)) !important;
+
+  }
+
+
+  /* -------------------------------------------------------
+     ESTADOS
+  ------------------------------------------------------- */
+
+  .cuenta-estado-actions {
+
+    display:
+      grid !important;
+
+    grid-template-columns:
+      1fr 1fr;
+
+    gap:
+      7px !important;
+  }
+
+  .cuenta-estado-actions .btn-action:last-child {
+
+    grid-column:
+      1 / -1;
+
+  }
+
+
+  /* -------------------------------------------------------
+     MODAL
+  ------------------------------------------------------- */
+
+  .cuentas-cobro-page
+  div[style*="position: fixed"] {
+
+    padding:
+      8px !important;
+
+  }
+
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  > div {
+
+    width:
+      100% !important;
+
+    max-width:
+      100% !important;
+
+    max-height:
+      94vh !important;
+
+    overflow-y:
+      auto;
+  }
+
+
+  /* -------------------------------------------------------
+     FORMULARIOS
+  ------------------------------------------------------- */
+
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  input,
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  select,
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  textarea {
+
+    width:
+      100%;
+
+    box-sizing:
+      border-box;
+
+    font-size:
+      calc(11px * var(--tgp-font-scale)) !important;
+
+  }
+
+
+  /* -------------------------------------------------------
+     SERVICIOS
+  ------------------------------------------------------- */
+
+  .servicio-row {
+
+    grid-template-columns:
+      1fr 1fr !important;
+
+    gap:
+      8px !important;
+
+    width:
+      100%;
+
+    box-sizing:
+      border-box;
+
+  }
+
+  .servicio-row input {
+
+    font-size:
+      calc(10px * var(--tgp-font-scale)) !important;
+
+  }
+
+  .servicio-row input:first-child {
+
+    grid-column:
+      1 / -1;
+
+  }
+
+  .servicio-row span {
+
+    grid-column:
+      1 / -1;
+
+    width:
+      100%;
+
+    font-size:
+      calc(10px * var(--tgp-font-scale)) !important;
+
+  }
+
+
+  /* -------------------------------------------------------
+     TABLA
+  ------------------------------------------------------- */
+
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  table {
+
+    display:
+      block;
+
+    overflow-x:
+      auto;
+
+    white-space:
+      nowrap;
+
+    -webkit-overflow-scrolling:
+      touch;
+
+  }
+
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  th {
+
+    font-size:
+      calc(8px * var(--tgp-font-scale)) !important;
+
+  }
+
+  .cuentas-cobro-page
+  div[style*="position: fixed"]
+  td {
+
+    font-size:
+      calc(9px * var(--tgp-font-scale)) !important;
+
+  }
+
+}
+
+
+/* =========================================================
+   CELULAR PEQUEÑO
+========================================================= */
+
+@media (max-width: 400px) {
+
+  .cuentas-cobro-page {
+    padding:
+      8px !important;
+  }
+
+  .cuentas-header-info h1 {
+    font-size:
+      calc(22px * var(--tgp-font-scale)) !important;
+  }
+
+  .cuenta-card {
+    padding:
+      12px !important;
+  }
+
+  .cuenta-card > button {
+    width:
+      100%;
+  }
+
+  .cuenta-estado-actions {
+    grid-template-columns:
+      1fr;
+  }
+
+  .cuenta-estado-actions .btn-action:last-child {
+    grid-column:
+      auto;
+  }
+
+}

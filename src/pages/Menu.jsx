@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import logo from "../assets/logo.png"
+import logo from "../assets/logo1.png"
 
 function Menu() {
   const navigate = useNavigate()
@@ -7,7 +7,7 @@ function Menu() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "200vh",
         background: "linear-gradient(160deg, #0a0a0a, #1c1c1c)",
         display: "flex",
         flexDirection: "column",
@@ -45,9 +45,10 @@ function Menu() {
           transform: scale(0.97); 
         }
         
-        .card-cotizador { background: linear-gradient(135deg, #FFD000, #ffb700); }
-        .card-clientes { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15); }
-        .card-nomina { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 208, 0, 0.3); }
+        .card-cotizador { background: linear-gradient(135deg, #FFD000, #ffb700); border: 1px solid rgba(255, 255, 255, 0.15); }
+        .card-clientes { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15);  }
+        .card-nomina { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15); }
+        .card-cuentacobro{ background: linear-gradient(135deg, #FFD000, #ffb700); border: 1px solid rgba(255, 255, 255, 0.15); }
 
         /* Si la pantalla es grande (Tablet/PC), se ponen en columnas */
         @media (min-width: 768px) {
@@ -56,11 +57,11 @@ function Menu() {
       `}</style>
 
       {/* 🔹 HEADER */}
-      <div style={{ textAlign: "center", marginTop: "30px" }}>
+      <div style={{ textAlign: "center", marginTop: "80px" }}>
         <img
           src={logo}
           alt="Logo TGP"
-          style={{ width: "110px", marginBottom: "10px", filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.5))" }}
+          style={{ width: "200px", marginBottom: "10px", filter: "drop-shadow(0 4px 10px rgba(255, 230, 0, 0.973))" }}
         />
         <h1 style={{ color: "#FFD000", margin: 0, fontWeight: "800", letterSpacing: "-0.5px" }}>
           Sistema TGP
@@ -75,7 +76,7 @@ function Menu() {
         
         {/* 🔸 COTIZADOR */}
         <div className="card-menu card-cotizador" onClick={() => navigate("/cotizador")}>
-          <h2 style={{ margin: 0, color: "#000", fontSize: "22px", fontWeight: "800" }}>📄 Cotizador</h2>
+          <h2 style={{ margin: 0, color: "#000", fontSize: "22px", fontWeight: "800" }}> Cotizador</h2>
           <p style={{ margin: "8px 0 0 0", color: "#222", fontSize: "14px" }}>
             Genera cotizaciones profesionales en segundos.
           </p>
@@ -83,7 +84,7 @@ function Menu() {
 
         {/* 🔸 CLIENTES (NUEVO) */}
         <div className="card-menu card-clientes" onClick={() => navigate("/clientes")}>
-          <h2 style={{ margin: 0, color: "#fff", fontSize: "22px", fontWeight: "800" }}>🤝 Clientes</h2>
+          <h2 style={{ margin: 0, color: "#fff", fontSize: "22px", fontWeight: "800" }}> Clientes</h2>
           <p style={{ margin: "8px 0 0 0", color: "#ccc", fontSize: "14px" }}>
             Directorio y gestión de contactos comerciales.
           </p>
@@ -91,9 +92,18 @@ function Menu() {
 
         {/* 🔸 NOMINA */}
         <div className="card-menu card-nomina" onClick={() => navigate("/nomina")}>
-          <h2 style={{ margin: 0, color: "#FFD000", fontSize: "22px", fontWeight: "800" }}>👷 Nómina</h2>
+          <h2 style={{ margin: 0, color: "#fff", fontSize: "22px", fontWeight: "800" }}> Nómina</h2>
           <p style={{ margin: "8px 0 0 0", color: "#ccc", fontSize: "14px" }}>
             Administra empleados y genera comprobantes de pago.
+          </p>
+        </div>
+
+        {/* 🔸 Cuentas de Cobro */}
+        <div className="card-menu card-cuentacobro" onClick={() => navigate("/CuentasCobro")}>
+          <h2 style={{ margin: 0, color: "#000", fontSize: "22px", fontWeight: "800" }}> Cuentas de Cobro</h2>
+          <p style={{ margin: "10px 0 0 0", color: "#222", fontSize: "14px" }}>
+            Realiza y gestiona las cuentas de cobro.
+
           </p>
         </div>
 
