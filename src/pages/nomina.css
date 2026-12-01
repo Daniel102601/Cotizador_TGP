@@ -1,0 +1,431 @@
+/* CONSTRUCCIONES TGP S.A.S. — Nómina | Estilo sobrio y corporativo */
+:root {
+  --tgp-yellow: #ffcc00;
+  --tgp-yellow-muted: #e3b600;
+  --tgp-ink: #202327;
+  --tgp-text: #344054;
+  --tgp-muted: #667085;
+  --tgp-line: #e4e7ec;
+  --tgp-canvas: #f6f7f9;
+  --tgp-card: #ffffff;
+  --tgp-shadow: 0 2px 8px rgba(16, 24, 40, .045);
+}
+
+.contenedor-master,
+.contenedor-nomina {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  padding: 28px clamp(14px, 3vw, 38px) 42px !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  background: var(--tgp-canvas) !important;
+  color: var(--tgp-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+.contenedor-master *, .contenedor-nomina * { box-sizing: border-box; }
+
+/* Encabezado */
+.header-app {
+  max-width: 1480px;
+  margin: 0 auto 24px !important;
+  padding: 22px 26px !important;
+  display: flex;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff !important;
+  border: 1px solid var(--tgp-line) !important;
+  border-top: 3px solid var(--tgp-yellow) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--tgp-shadow) !important;
+}
+.header-app::before, .header-app::after { display: none !important; }
+.header-app h1 {
+  margin: 0 !important;
+  color: var(--tgp-ink) !important;
+  font-size: clamp(24px, 2.6vw, 30px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -.8px !important;
+}
+.header-app p { margin: 5px 0 0 !important; color: var(--tgp-muted) !important; font-size: 13px !important; }
+.header-app button {
+  min-height: 40px;
+  padding: 10px 15px !important;
+  border: 1px solid var(--tgp-line) !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  color: var(--tgp-text) !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  transition: background .15s ease, border-color .15s ease;
+}
+.header-app button:first-child { background: #fff !important; color: var(--tgp-text) !important; border-color: var(--tgp-line) !important; }
+.header-app button:last-child { background: var(--tgp-ink) !important; color: #fff !important; border-color: var(--tgp-ink) !important; }
+.header-app button:hover { transform: none !important; box-shadow: none !important; border-color: #b9c0ca !important; }
+.header-app button:last-child:hover { background: #343a40 !important; }
+
+/* Indicadores */
+.grid-dash {
+  max-width: 1480px;
+  margin: 0 auto 30px !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)) !important;
+  gap: 14px !important;
+}
+.grid-dash > div {
+  min-height: 108px !important;
+  padding: 20px 22px !important;
+  border: 1px solid var(--tgp-line) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: var(--tgp-shadow) !important;
+}
+.grid-dash > div:first-child, .grid-dash > div:nth-child(2) { border-top: 1px solid var(--tgp-line) !important; }
+.grid-dash > div p {
+  color: var(--tgp-muted) !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  letter-spacing: .45px !important;
+  text-transform: uppercase;
+}
+.grid-dash > div h3 {
+  margin: 9px 0 0 !important;
+  color: var(--tgp-ink) !important;
+  font-size: clamp(22px, 2.2vw, 27px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -.5px !important;
+  font-variant-numeric: tabular-nums;
+}
+.grid-dash > div > div:last-child { font-size: 23px !important; opacity: .65; }
+
+/* Títulos y listado */
+.contenedor-master > div:not(.header-app):not(.grid-dash) { max-width: 1480px; margin-left: auto; margin-right: auto; }
+.contenedor-master h2 { color: var(--tgp-ink) !important; font-size: 18px !important; font-weight: 700 !important; letter-spacing: -.25px !important; }
+.contenedor-master h2::after { display: none !important; }
+.grid-emp {
+  max-width: 1480px;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)) !important;
+  gap: 14px !important;
+}
+.emp-card {
+  min-height: 218px;
+  align-items: flex-start !important;
+  padding: 19px !important;
+  border: 1px solid var(--tgp-line) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: var(--tgp-shadow) !important;
+  transition: border-color .15s ease, box-shadow .15s ease !important;
+}
+.emp-card::before { height: 2px !important; background: var(--tgp-yellow) !important; }
+.emp-card:hover { transform: none !important; border-color: #c9ced6 !important; box-shadow: 0 4px 14px rgba(16,24,40,.07) !important; }
+.emp-card > div:first-child {
+  width: 44px !important; height: 44px !important; margin-bottom: 4px !important;
+  border: 0 !important; outline: none !important; border-radius: 8px !important;
+  background: #f0f1f3 !important; color: #343a40 !important;
+  font-size: 15px !important; font-weight: 750 !important; box-shadow: none !important;
+}
+.emp-card h3 { width: 100%; margin: 10px 0 3px !important; color: var(--tgp-ink) !important; text-align: left !important; font-size: 15px !important; font-weight: 700 !important; }
+.emp-card p { color: var(--tgp-muted) !important; text-align: left; font-size: 12px !important; }
+.emp-card > div[style*="border-radius: 20px"] {
+  margin: 10px 0 15px !important; padding: 6px 9px !important;
+  border: 1px solid #eceef1; border-radius: 6px !important;
+  background: #f8f9fa !important; color: var(--tgp-muted) !important; font-size: 11px !important;
+}
+.emp-card .btn-nomina {
+  min-height: 39px; border: 1px solid var(--tgp-ink) !important; border-radius: 7px !important;
+  background: var(--tgp-ink) !important; color: #fff !important; font-size: 11px !important; font-weight: 650 !important;
+}
+.emp-card .btn-nomina:hover { background: #343a40 !important; color: #fff !important; }
+.emp-card button { border-radius: 7px !important; }
+.emp-card button[title="Ocultar"] { background: #fff !important; color: #8b3434 !important; border: 1px solid #eadada !important; }
+.emp-card button[title="Ocultar"]:hover { background: #fbf3f3 !important; }
+
+/* Campos y modales */
+.input-pro {
+  min-height: 42px; padding: 10px 12px !important;
+  border: 1px solid #d0d5dd !important; border-radius: 7px !important;
+  background: #fff !important; color: var(--tgp-ink) !important; font-size: 13px !important;
+}
+.input-pro:focus { border-color: #9b8500 !important; box-shadow: 0 0 0 3px rgba(255,204,0,.13) !important; }
+.contenedor-master [style*="position: fixed"][style*="z-index: 1000"] > div,
+.contenedor-nomina [style*="position: fixed"][style*="z-index: 1000"] > div {
+  border: 1px solid var(--tgp-line); border-radius: 11px !important;
+  box-shadow: 0 16px 42px rgba(16,24,40,.16) !important;
+}
+
+/* Vista individual */
+.contenedor-nomina { max-width: 1000px !important; margin: 0 auto; padding-top: 22px !important; }
+.btn-volver-top {
+  min-height: 38px; padding: 9px 13px !important; margin-bottom: 16px !important;
+  border: 1px solid var(--tgp-line) !important; border-radius: 7px !important;
+  background: #fff !important; color: var(--tgp-text) !important; font-size: 12px; font-weight: 600;
+  box-shadow: none !important;
+}
+.btn-volver-top:hover { border-color: #c3a300 !important; background: #fff !important; }
+.header-empleado {
+  min-height: 105px; padding: 21px !important; border: 1px solid var(--tgp-line) !important;
+  border-left: 3px solid var(--tgp-yellow) !important; border-radius: 10px !important;
+  background: #fff !important; box-shadow: var(--tgp-shadow) !important;
+}
+.header-empleado h2 { color: var(--tgp-ink) !important; font-size: 20px !important; font-weight: 700 !important; }
+.header-empleado p { color: var(--tgp-muted) !important; font-size: 12px !important; }
+.tarifa-badge {
+  padding: 8px 11px !important; border: 1px solid var(--tgp-line) !important;
+  border-radius: 7px !important; background: #f7f8f9 !important;
+  color: var(--tgp-ink) !important; font-size: 12px !important; box-shadow: none !important;
+}
+.seccion-card {
+  padding: 21px !important; margin-bottom: 14px !important;
+  border: 1px solid var(--tgp-line) !important; border-radius: 10px !important;
+  background: #fff !important; box-shadow: var(--tgp-shadow) !important;
+}
+.seccion-card h3 { color: var(--tgp-ink) !important; font-size: 14px !important; font-weight: 700 !important; letter-spacing: -.1px !important; }
+.grid-2-col { gap: 14px !important; }
+.vale-card { padding: 12px 13px !important; border: 1px solid #eaecf0 !important; border-radius: 7px !important; background: #fff !important; }
+.botones-accion { gap: 10px !important; margin-top: 18px !important; }
+.btn-accion {
+  min-height: 45px !important; padding: 12px 16px !important; border-radius: 7px !important;
+  font-size: 12px !important; font-weight: 650 !important; box-shadow: none !important; transition: background .15s ease;
+}
+.btn-accion:hover { transform: none !important; box-shadow: none !important; }
+.btn-accion:first-child { border: 1px solid #cfd4dc !important; background: #fff !important; color: var(--tgp-text) !important; }
+.btn-accion:last-child { border: 1px solid #198754 !important; background: #198754 !important; color: #fff !important; }
+
+/* Tarjeta de liquidación */
+.seccion-card[style*="background: rgb(0, 0, 0)"] {
+  background: #25292d !important; border: 1px solid #25292d !important;
+  box-shadow: none !important;
+}
+.seccion-card[style*="background: rgb(0, 0, 0)"] h2:last-child { color: var(--tgp-yellow) !important; font-variant-numeric: tabular-nums; }
+
+/* Modal de edición */
+.nomina-overlay {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(16,24,40,.48); backdrop-filter: blur(3px);
+}
+.nomina-modal-editar {
+  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 26px;
+  border: 1px solid var(--tgp-line); border-radius: 11px; background: #fff;
+  box-shadow: 0 18px 50px rgba(16,24,40,.18); font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.nomina-modal-header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding-bottom:18px; margin-bottom:20px; border-bottom:1px solid var(--tgp-line); }
+.nomina-eyebrow { color:#7a6a1b; font-size:10px; font-weight:700; letter-spacing:1px; }
+.nomina-modal-header h2 { margin:7px 0 4px; color:var(--tgp-ink); font-size:22px; font-weight:700; letter-spacing:-.35px; }
+.nomina-modal-header p { margin:0; color:var(--tgp-muted); font-size:12px; line-height:1.5; }
+.nomina-modal-cerrar { flex:0 0 34px; width:34px; height:34px; border:1px solid var(--tgp-line); border-radius:7px; background:#fff; color:#475467; font-size:21px; cursor:pointer; }
+.nomina-modal-cerrar:hover { background:#f5f6f7; }
+.nomina-formulario-editar { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.nomina-campo { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.nomina-campo label { color:#475467; font-size:11px; font-weight:650; }
+.nomina-campo input { width:100%; min-width:0; min-height:42px; padding:10px 12px; border:1px solid #d0d5dd; border-radius:7px; outline:none; background:#fff; color:var(--tgp-ink); font-size:13px; }
+.nomina-campo input:focus { border-color:#a58b00; box-shadow:0 0 0 3px rgba(255,204,0,.13); }
+.nomina-modal-acciones { display:flex; justify-content:flex-end; gap:9px; margin-top:24px; padding-top:17px; border-top:1px solid var(--tgp-line); }
+.nomina-btn-cancelar, .nomina-btn-guardar { min-height:40px; padding:10px 16px; border-radius:7px; font-size:12px; font-weight:650; cursor:pointer; }
+.nomina-btn-cancelar { border:1px solid #d0d5dd; background:#fff; color:#475467; }
+.nomina-btn-guardar { border:1px solid var(--tgp-ink); background:var(--tgp-ink); color:#fff; }
+.nomina-btn-guardar:hover { background:#343a40; }
+
+/* Accesibilidad y responsive */
+.contenedor-master button, .contenedor-nomina button { -webkit-tap-highlight-color: transparent; }
+.contenedor-master button:focus-visible, .contenedor-nomina button:focus-visible,
+.contenedor-master input:focus-visible, .contenedor-nomina input:focus-visible,
+.contenedor-master select:focus-visible, .contenedor-nomina select:focus-visible {
+  outline: 2px solid rgba(180,150,0,.45) !important; outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .contenedor-master, .contenedor-nomina { padding: 14px 12px 30px !important; }
+  .header-app { padding: 18px !important; flex-direction: column !important; align-items: stretch !important; text-align: left !important; }
+  .header-app > div:last-child { display:grid !important; grid-template-columns:1fr 1fr; gap:8px !important; }
+  .header-app button { padding: 10px 8px !important; font-size: 11px !important; }
+  .grid-dash { grid-template-columns:1fr !important; gap:10px !important; margin-bottom:24px !important; }
+  .grid-dash > div { min-height:95px !important; padding:17px !important; }
+  .grid-emp { grid-template-columns:1fr !important; gap:11px !important; }
+  .emp-card { min-height:auto; padding:17px !important; }
+  .contenedor-nomina { padding: 14px 12px 30px !important; }
+  .header-empleado { padding:16px !important; flex-wrap:wrap; }
+  .tarifa-badge { position:static !important; margin-top:6px; }
+  .seccion-card { padding:17px !important; }
+  .grid-2-col { grid-template-columns:1fr !important; gap:12px !important; }
+  .botones-accion { flex-direction:column !important; }
+  .botones-accion button { width:100%; }
+  .nomina-modal-editar { padding:19px !important; }
+  .nomina-formulario-editar { grid-template-columns:1fr; gap:13px; }
+  .nomina-modal-acciones { flex-direction:column-reverse; }
+  .nomina-modal-acciones button { width:100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* Ajustes de nómina: valores adicionales y contratistas externos */
+.nomina-ajuste-encabezados,
+.nomina-ajuste-fila {
+  display: grid;
+  grid-template-columns: minmax(135px, 1.6fr) 55px 65px minmax(95px, 1fr) minmax(95px, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.nomina-ajuste-encabezados {
+  padding: 0 0 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--tgp-line);
+  color: var(--tgp-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+}
+.nomina-ajuste-encabezados > div:not(:first-child) { text-align: center; }
+.nomina-ajuste-fila { padding: 10px 0; border-bottom: 1px solid #eef0f2; }
+.nomina-ajuste-nombre { min-width: 0; overflow: hidden; color: var(--tgp-ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.nomina-ajuste-control { display: flex; justify-content: center; }
+.nomina-ajuste-control input {
+  width: 100%; min-width: 0; max-width: 120px; min-height: 36px; padding: 7px 8px;
+  border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; color: var(--tgp-ink);
+  text-align: center; font-size: 12px; outline: none;
+}
+.nomina-ajuste-control input:focus { border-color: #a58b00; box-shadow: 0 0 0 2px rgba(255,204,0,.14); }
+.nomina-contratistas-panel { margin-top: 24px; padding: 17px; border: 1px solid var(--tgp-line); border-radius: 9px; background: #fafbfc; }
+.nomina-contratistas-titulo { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.nomina-contratistas-titulo h3 { margin:0 0 4px; color:var(--tgp-ink); font-size:13px; font-weight:700; }
+.nomina-contratistas-titulo p { margin:0; color:var(--tgp-muted); font-size:11px; line-height:1.5; }
+.nomina-contratistas-titulo > span { flex-shrink:0; color:var(--tgp-muted); font-size:10px; }
+.nomina-contratistas-form { display:grid; grid-template-columns:1.4fr 1fr 1fr auto; align-items:end; gap:10px; }
+.nomina-contratistas-form label { display:flex; flex-direction:column; gap:6px; color:#475467; font-size:10px; font-weight:650; }
+.nomina-contratistas-form input, .nomina-contratistas-form select {
+  width:100%; min-width:0; min-height:38px; padding:8px 10px; border:1px solid #d0d5dd;
+  border-radius:6px; background:#fff; color:var(--tgp-ink); font-size:12px; outline:none;
+}
+.nomina-contratistas-form input:focus, .nomina-contratistas-form select:focus { border-color:#a58b00; box-shadow:0 0 0 2px rgba(255,204,0,.13); }
+.nomina-contratista-agregar { min-height:38px; padding:8px 12px; border:1px solid var(--tgp-ink); border-radius:6px; background:var(--tgp-ink); color:#fff; font-size:11px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.nomina-contratista-agregar:hover { background:#343a40; }
+.nomina-contratistas-lista { margin-top:13px; border-top:1px solid var(--tgp-line); }
+.nomina-contratista-item { display:grid; grid-template-columns:minmax(0,1fr) auto 28px; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eaecf0; }
+.nomina-contratista-item > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.nomina-contratista-item > div strong { overflow:hidden; color:var(--tgp-ink); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.nomina-contratista-item span { color:var(--tgp-muted); font-size:10px; }
+.nomina-contratista-item > strong { color:var(--tgp-ink); font-size:12px; font-variant-numeric:tabular-nums; }
+.nomina-contratista-item button { width:27px; height:27px; border:1px solid #e5d5d5; border-radius:5px; background:#fff; color:#994444; font-size:18px; cursor:pointer; }
+.nomina-contratistas-total { display:flex; justify-content:space-between; gap:12px; padding-top:12px; color:var(--tgp-muted); font-size:11px; }
+.nomina-contratistas-total strong { color:var(--tgp-ink); font-variant-numeric:tabular-nums; }
+.nomina-resumen-fila { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:11px 4px; border-bottom:1px solid #eaecf0; }
+.nomina-resumen-fila > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.nomina-resumen-fila > div strong { color:var(--tgp-ink); font-size:12px; }
+.nomina-resumen-fila > div span { color:var(--tgp-muted); font-size:10px; }
+.nomina-resumen-fila > strong { flex-shrink:0; color:var(--tgp-ink); font-size:12px; font-variant-numeric:tabular-nums; }
+.nomina-resumen-totales { display:flex; flex-direction:column; gap:9px; margin-top:18px; padding:15px; border:1px solid var(--tgp-line); border-radius:8px; background:#f8f9fa; }
+.nomina-resumen-totales > div { display:flex; justify-content:space-between; gap:12px; color:var(--tgp-muted); font-size:12px; }
+.nomina-resumen-totales strong { color:var(--tgp-ink); font-variant-numeric:tabular-nums; }
+.nomina-resumen-totales .nomina-resumen-total-general { padding-top:10px; border-top:1px solid #dfe3e8; color:var(--tgp-ink); font-weight:750; font-size:14px; }
+.nomina-resumen-total-general strong { font-size:16px; }
+@media (max-width: 700px) {
+  .nomina-ajuste-encabezados, .nomina-ajuste-fila { grid-template-columns:minmax(90px,1.3fr) 43px 52px minmax(72px,1fr) minmax(72px,1fr); gap:6px; }
+  .nomina-ajuste-encabezados { font-size:8px; }
+  .nomina-ajuste-nombre { font-size:10px; }
+  .nomina-ajuste-control input { padding:6px 3px; font-size:11px; }
+  .nomina-contratistas-form { grid-template-columns:1fr 1fr; }
+  .nomina-contratista-agregar { grid-column:1 / -1; }
+}
+@media (max-width: 430px) {
+  .nomina-contratistas-panel { padding:12px; }
+  .nomina-ajuste-encabezados, .nomina-ajuste-fila { grid-template-columns:minmax(78px,1.15fr) 36px 43px minmax(62px,.9fr) minmax(62px,.9fr); gap:4px; }
+  .nomina-ajuste-encabezados { font-size:7px; letter-spacing:0; }
+}
+
+.nomina-resumen-descuento { color: #a04b41 !important; }
+
+
+/* Modal ampliado de ajustes para el informe quincenal */
+.nomina-ajustes-overlay {
+  padding: 22px !important;
+  background: rgba(18, 22, 27, .66) !important;
+  backdrop-filter: blur(5px);
+  overflow-y: auto;
+}
+.nomina-ajustes-modal {
+  width: min(1180px, 100%) !important;
+  max-width: 1180px !important;
+  max-height: calc(100vh - 44px) !important;
+  overflow-y: auto !important;
+  padding: clamp(20px, 3vw, 34px) !important;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,.24) !important;
+  color: var(--tgp-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.nomina-ajustes-header {
+  display:flex; justify-content:space-between; align-items:center; gap:22px;
+  padding-bottom:22px; border-bottom:1px solid var(--tgp-line);
+}
+.nomina-ajustes-header-copy { min-width:0; }
+.nomina-ajustes-eyebrow { display:block; margin-bottom:9px; color:#8a7100; font-size:10px; font-weight:800; letter-spacing:1.25px; }
+.nomina-ajustes-header h2 { margin:0 0 7px !important; color:#202327 !important; font-size:clamp(21px,2.5vw,28px) !important; line-height:1.2; font-weight:750 !important; letter-spacing:-.65px; }
+.nomina-ajustes-header p { max-width:720px; margin:0 !important; color:#667085 !important; font-size:13px !important; line-height:1.6; }
+.nomina-ajustes-header-mark { display:flex; flex:0 0 58px; width:58px; height:58px; align-items:center; justify-content:center; border-radius:12px; background:#202327; color:#ffcc00; font-size:16px; font-weight:900; letter-spacing:-.5px; }
+.nomina-ajustes-instruccion { display:flex; align-items:center; gap:10px; margin:18px 0 22px; padding:12px 14px; border:1px solid #f0df8a; border-radius:8px; background:#fffdf3; color:#62551d; font-size:11px; line-height:1.5; }
+.nomina-ajustes-info-icon { display:flex; flex:0 0 20px; width:20px; height:20px; align-items:center; justify-content:center; border-radius:50%; background:#ffcc00; color:#202327; font-size:12px; font-weight:800; font-style:normal; }
+.nomina-ajustes-personal { padding:18px; border:1px solid #e7e9ed; border-radius:11px; background:#fff; }
+.nomina-ajustes-section-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:17px; }
+.nomina-ajustes-section-heading > div { display:flex; align-items:center; gap:11px; min-width:0; }
+.nomina-ajustes-section-heading > div > span { display:flex; flex:0 0 31px; width:31px; height:31px; align-items:center; justify-content:center; border-radius:7px; background:#ffcc00; color:#202327; font-size:11px; font-weight:850; }
+.nomina-ajustes-section-heading h3 { margin:0 0 3px; color:#202327; font-size:14px; font-weight:750; }
+.nomina-ajustes-section-heading p { margin:0; color:#7a8492; font-size:11px; line-height:1.4; }
+.nomina-ajustes-section-heading small { flex-shrink:0; padding:6px 9px; border-radius:20px; background:#f2f3f5; color:#59616c; font-size:10px; font-weight:700; }
+.nomina-ajustes-personal .nomina-ajuste-encabezados { padding:10px 8px; margin:0; border:0; border-radius:6px 6px 0 0; background:#272a2f; color:#ffcc00; font-size:9px; letter-spacing:.55px; }
+.nomina-ajustes-personal .nomina-ajuste-encabezados > div:not(:first-child) { text-align:center; }
+.nomina-ajustes-personal .nomina-ajuste-fila { padding:11px 8px; border-bottom:1px solid #edf0f2; }
+.nomina-ajustes-personal .nomina-ajuste-fila:last-child { border-bottom:0; }
+.nomina-ajustes-personal .nomina-ajuste-nombre { font-size:12px; font-weight:650; }
+.nomina-ajustes-personal .nomina-ajuste-control input { min-height:39px; max-width:145px; border-radius:7px; font-size:12px; }
+.nomina-ajustes-personal .nomina-ajuste-control input[aria-label^="Descuento"] { border-color:#ead0ce; background:#fffafa; }
+.nomina-contratistas-panel { margin-top:20px !important; padding:20px !important; border-radius:11px !important; background:#f8f9fa !important; }
+.nomina-contratistas-titulo h3 { font-size:14px !important; }
+.nomina-contratistas-titulo p { font-size:11px !important; }
+.nomina-ajustes-footer { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-top:22px; padding-top:18px; border-top:1px solid var(--tgp-line); }
+.nomina-ajustes-footer-note { color:#7b8490; font-size:10px; line-height:1.5; }
+.nomina-ajustes-footer-actions { display:flex; flex:0 0 auto; gap:10px; width:min(390px, 48%); }
+.nomina-ajustes-footer-actions button { min-height:44px !important; padding:11px 18px !important; border-radius:7px !important; font-size:12px !important; }
+.nomina-ajustes-footer-actions button:first-child { flex:1.2; background:#202327 !important; color:#ffcc00 !important; }
+.nomina-ajustes-footer-actions button:last-child { flex: .8; }
+@media (max-width: 760px) {
+  .nomina-ajustes-overlay { align-items:flex-start !important; padding:10px !important; }
+  .nomina-ajustes-modal { max-height:calc(100vh - 20px) !important; padding:18px !important; border-radius:12px !important; }
+  .nomina-ajustes-header { gap:12px; padding-bottom:16px; }
+  .nomina-ajustes-header-mark { flex-basis:44px; width:44px; height:44px; font-size:13px; }
+  .nomina-ajustes-eyebrow { font-size:8px; letter-spacing:.8px; }
+  .nomina-ajustes-header p { font-size:11px !important; }
+  .nomina-ajustes-instruccion { margin:14px 0 16px; padding:10px; font-size:10px; }
+  .nomina-ajustes-personal { padding:12px; }
+  .nomina-ajustes-section-heading { align-items:flex-start; }
+  .nomina-ajustes-section-heading small { font-size:9px; }
+  .nomina-ajustes-footer { align-items:stretch; flex-direction:column; }
+  .nomina-ajustes-footer-actions { width:100%; }
+}
+@media (max-width: 560px) {
+  .nomina-ajustes-modal { padding:14px !important; }
+  .nomina-ajustes-header-mark { display:none; }
+  .nomina-ajustes-section-heading { flex-direction:column; }
+  .nomina-ajustes-personal .nomina-ajuste-encabezados { display:none; }
+  .nomina-ajustes-personal .nomina-ajuste-fila {
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:10px; padding:12px;
+    border:1px solid #e8ebef; border-radius:8px; background:#fbfcfd;
+  }
+  .nomina-ajustes-personal .nomina-ajuste-nombre { grid-column:1 / -1; padding-bottom:8px; border-bottom:1px solid #e8ebef; font-size:12px; }
+  .nomina-ajustes-personal .nomina-ajuste-control { display:flex; flex-direction:column; align-items:stretch; gap:5px; }
+  .nomina-ajustes-personal .nomina-ajuste-control::before { color:#707987; font-size:9px; font-weight:700; }
+  .nomina-ajustes-personal .nomina-ajuste-control:nth-child(2)::before { content:"FALTAS"; }
+  .nomina-ajustes-personal .nomina-ajuste-control:nth-child(3)::before { content:"DÍAS EXTRA"; }
+  .nomina-ajustes-personal .nomina-ajuste-control:nth-child(4)::before { content:"ADICIONAL (COP)"; }
+  .nomina-ajustes-personal .nomina-ajuste-control:nth-child(5)::before { content:"DESCUENTO (COP)"; }
+  .nomina-ajustes-personal .nomina-ajuste-control input { max-width:none; width:100%; min-height:40px; }
+  .nomina-contratistas-panel { padding:13px !important; }
+  .nomina-contratistas-form { grid-template-columns:1fr !important; }
+  .nomina-contratista-agregar { grid-column:auto !important; width:100%; }
+  .nomina-ajustes-footer-actions { flex-direction:column; }
+  .nomina-ajustes-footer-actions button { width:100%; }
+}

@@ -3,6 +3,7 @@ import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
 import NominaPDF from "../components/NominaPDF"
 import { supabase } from "../lib/supabase"
+import "./nomina.css"
 
 function Nomina() {
   const fechaActual = new Date().toLocaleDateString("es-CO")
@@ -16,6 +17,10 @@ const [totalResumenNomina, setTotalResumenNomina] = useState(0)
 const [mostrarFaltas, setMostrarFaltas] = useState(false)
 const [faltas, setFaltas] = useState({})
 const [diasExtra, setDiasExtra] = useState({})
+const [valoresExtra, setValoresExtra] = useState({})
+const [descuentos, setDescuentos] = useState({})
+const [pagosContratistas, setPagosContratistas] = useState([])
+const [nuevoContratista, setNuevoContratista] = useState({ nombre: "", concepto: "Abono", valor: "" })
 const [mostrarEditarEmpleado, setMostrarEditarEmpleado] = useState(false)
 const [empleadoEditar, setEmpleadoEditar] = useState(null)
 
@@ -101,33 +106,45 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
   }
 
   const actualizarEmpleado = async () => {
-
     if (!empleadoEditar) return
+
+    const nombre = String(empleadoEditar.nombre || "").trim()
+    const documento = String(empleadoEditar.documento || "").trim()
+    const celular = String(empleadoEditar.celular || "").trim()
+    const valorDia = Number(empleadoEditar.valorDia)
+
+    if (!nombre || !documento || !celular || empleadoEditar.valorDia === "") {
+      return alert("Completa todos los datos del empleado.")
+    }
+
+    if (!Number.isFinite(valorDia) || valorDia <= 0) {
+      return alert("El valor del día debe ser un número mayor que cero.")
+    }
 
     const { error } = await supabase
       .from("empleados")
       .update({
-        nombre: empleadoEditar.nombre,
-        documento: empleadoEditar.documento,
-        celular: empleadoEditar.celular,
-        valor_dia: Number(empleadoEditar.valorDia)
+        nombre,
+        documento,
+        celular,
+        valor_dia: valorDia
       })
       .eq("id", empleadoEditar.id)
 
-    if (!error) {
-
-      setEmpleados(
-        empleados.map(emp =>
-          emp.id === empleadoEditar.id
-            ? empleadoEditar
-            : emp
-        )
-      )
-
-      setMostrarEditarEmpleado(false)
-
-      alert("Empleado actualizado correctamente ✅")
+    if (error) {
+      alert("Error al actualizar el empleado: " + error.message)
+      return
     }
+
+    setEmpleados(prev => prev.map(emp =>
+      emp.id === empleadoEditar.id
+        ? { ...emp, nombre, documento, celular, valorDia }
+        : emp
+    ))
+
+    setMostrarEditarEmpleado(false)
+    setEmpleadoEditar(null)
+    alert("Empleado actualizado correctamente.")
   }
 
   const ocultarEmpleado = async (id, nombre) => {
@@ -166,180 +183,379 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
   const fechaArchivo = () => new Date().toISOString().split("T")[0]
 
   const generarNominaCompleta = () => {
+    const empleadosActivos = empleados.filter(emp => emp.activo)
 
-  const empleadosActivos = empleados.filter(emp => emp.activo)
+    const resumen = empleadosActivos.map(emp => ({
+      id: emp.id,
+      nombre: emp.nombre,
+      valorDia: emp.valorDia,
+      dias: 14,
+      faltas: 0,
+      diasExtra: 0,
+      valorExtra: 0,
+      descuento: 0,
+      total: emp.valorDia * 14
+    }))
 
-  const resumen = empleadosActivos.map(emp => ({
-    id: emp.id,
-    nombre: emp.nombre,
-    valorDia: emp.valorDia,
-    dias: 14,
-    total: emp.valorDia * 14
-  }))
+    const totalEmpleados = resumen.reduce((acc, emp) => acc + emp.total, 0)
+    const totalExternos = pagosContratistas.reduce((acc, pago) => acc + Number(pago.valor || 0), 0)
 
-  const totalGeneral = resumen.reduce(
-    (acc, emp) => acc + emp.total,
-    0
-  )
-
-  setResumenNomina(resumen)
-  setTotalResumenNomina(totalGeneral)
-  setMostrarResumenNomina(true)
-}
+    setResumenNomina(resumen)
+    setTotalResumenNomina(totalEmpleados + totalExternos)
+    setMostrarInforme(false)
+    setMostrarResumenNomina(true)
+  }
 
   const generarNominaConFaltas = () => {
-      const empleadosActivos = empleados.filter(emp => emp.activo)
+    const empleadosConValoresInvalidos = empleados.filter(emp => emp.activo).filter(emp => {
+      const falta = Number(faltas[emp.id] || 0)
+      const diasAdicionales = Number(diasExtra[emp.id] || 0)
+      const adicional = Number(valoresExtra[emp.id] || 0)
+      const descuento = Number(descuentos[emp.id] || 0)
+      return ![falta, diasAdicionales, adicional, descuento].every(Number.isFinite)
+        || falta < 0 || falta > 14 || diasAdicionales < 0 || adicional < 0 || descuento < 0
+    })
+    if (empleadosConValoresInvalidos.length) {
+      return alert("Revisa faltas, días adicionales, valores adicionales y descuentos. No se permiten valores negativos y las faltas deben estar entre 0 y 14.")
+    }
 
-      const resumen = empleadosActivos.map(emp => {
-        const diasFaltados = Number(faltas[emp.id] || 0)
-        const extras = Number(diasExtra[emp.id] || 0) // <-- Leemos los días extra
-        
-        // Cálculo: 14 base - faltas + extras
-        const diasPagados = Math.max(0, 14 - diasFaltados + extras) 
-        const total = diasPagados * emp.valorDia
+    const empleadosActivos = empleados.filter(emp => emp.activo)
 
-        return {
-          id: emp.id,
-          nombre: emp.nombre,
-          valorDia: emp.valorDia,
-          faltas: diasFaltados,
-          diasExtra: extras,
-          dias: diasPagados,
-          total
-        }
+    let resumen
+    try {
+      resumen = empleadosActivos.map(emp => {
+      const diasFaltados = Number(faltas[emp.id] || 0)
+      const cantidadDiasExtra = Number(diasExtra[emp.id] || 0)
+      const valorAdicional = Number(valoresExtra[emp.id] || 0)
+      const valorDescuento = Number(descuentos[emp.id] || 0)
+      const diasPagados = Math.max(0, 14 - diasFaltados + cantidadDiasExtra)
+      const totalBase = diasPagados * Number(emp.valorDia || 0)
+      const totalBruto = totalBase + valorAdicional
+      const total = totalBruto - valorDescuento
+      if (total < 0) throw new Error(`El descuento de ${emp.nombre} supera su pago bruto.`)
+
+      return {
+        id: emp.id,
+        nombre: emp.nombre,
+        valorDia: Number(emp.valorDia || 0),
+        faltas: diasFaltados,
+        diasExtra: cantidadDiasExtra,
+        dias: diasPagados,
+        valorExtra: valorAdicional,
+        descuento: valorDescuento,
+        totalBase,
+        totalBruto,
+        total
+      }
       })
+    } catch (error) {
+      return alert(error.message)
+    }
 
-      const totalGeneral = resumen.reduce(
-        (acc, emp) => acc + emp.total,
-        0
+    const totalEmpleados = resumen.reduce((acc, emp) => acc + emp.total, 0)
+    const totalExternos = pagosContratistas.reduce((acc, pago) => acc + Number(pago.valor || 0), 0)
+
+    setResumenNomina(resumen)
+    setTotalResumenNomina(totalEmpleados + totalExternos)
+    setMostrarFaltas(false)
+    setMostrarResumenNomina(true)
+  }
+
+  const agregarPagoContratista = () => {
+    const nombre = nuevoContratista.nombre.trim()
+    const valor = Number(nuevoContratista.valor)
+
+    if (!nombre) return alert("Ingresa el nombre de la persona o negocio.")
+    if (!Number.isFinite(valor) || valor <= 0) return alert("Ingresa un valor mayor que cero.")
+
+    setPagosContratistas(prev => [
+      ...prev,
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        nombre,
+        concepto: nuevoContratista.concepto,
+        valor
+      }
+    ])
+    setNuevoContratista({ nombre: "", concepto: "Abono", valor: "" })
+  }
+
+  const eliminarPagoContratista = (id) => {
+    setPagosContratistas(prev => prev.filter(pago => pago.id !== id))
+  }
+
+  const descargarInformeQuincenal = () => {
+    const pdf = new jsPDF("p", "mm", "a4")
+    const pageWidth = pdf.internal.pageSize.getWidth()
+    const pageHeight = pdf.internal.pageSize.getHeight()
+    const margin = 15
+    const contentWidth = pageWidth - margin * 2
+    const right = pageWidth - margin
+
+    const totalContratistas = pagosContratistas.reduce(
+      (acc, pago) => acc + Number(pago.valor || 0), 0
+    )
+    const totalPersonal = resumenNomina.reduce(
+      (acc, emp) => acc + Number(emp.total || 0), 0
+    )
+    const totalDescuentosPersonal = resumenNomina.reduce(
+      (acc, emp) => acc + Number(emp.descuento || 0), 0
+    )
+    const totalDias = resumenNomina.reduce(
+      (acc, emp) => acc + Number(emp.dias || 0), 0
+    )
+
+    let y = 0
+    let pagina = 1
+
+    const texto = (valor) => String(valor ?? "").replace(/\s+/g, " ").trim()
+    const dinero = (valor) => formato(Number(valor || 0))
+
+    const dibujarEncabezadoPagina = (esPrimera = false) => {
+      pdf.setFillColor(23, 24, 25)
+      pdf.rect(0, 0, pageWidth, esPrimera ? 39 : 25, "F")
+      pdf.setFillColor(255, 204, 0)
+      pdf.rect(0, esPrimera ? 39 : 25, pageWidth, 1.6, "F")
+
+      pdf.setTextColor(255, 204, 0)
+      pdf.setFont("helvetica", "bold")
+      pdf.setFontSize(esPrimera ? 16 : 11)
+      pdf.text("CONSTRUCCIONES TGP S.A.S.", margin, esPrimera ? 17 : 15)
+
+      pdf.setTextColor(255, 255, 255)
+      pdf.setFont("helvetica", "normal")
+      pdf.setFontSize(esPrimera ? 9 : 7)
+      pdf.text(
+        esPrimera ? "INFORME QUINCENAL DE PAGOS" : "INFORME QUINCENAL DE PAGOS · CONTINUACIÓN",
+        margin, esPrimera ? 25 : 20
       )
 
-      setResumenNomina(resumen)
-      setTotalResumenNomina(totalGeneral)
-      setMostrarFaltas(false)
-      setMostrarResumenNomina(true)
+      if (esPrimera) {
+        pdf.setTextColor(220, 224, 230)
+        pdf.setFontSize(7.5)
+        pdf.text("GESTIÓN ADMINISTRATIVA · NÓMINA Y PAGOS EXTERNOS", margin, 32)
+      }
     }
-  const descargarInformeQuincenal = () => {
-    const pdf = new jsPDF();
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
 
-    // 1. ENCABEZADO CORPORATIVO
-    pdf.setFillColor(0, 0, 0);
-    pdf.rect(0, 0, pageWidth, 35, "F");
+    const dibujarPiePagina = () => {
+      pdf.setDrawColor(220, 223, 228)
+      pdf.line(margin, pageHeight - 15, right, pageHeight - 15)
+      pdf.setFont("helvetica", "normal")
+      pdf.setFontSize(7)
+      pdf.setTextColor(125, 130, 138)
+      pdf.text("Documento generado por el sistema TGP Nómina", margin, pageHeight - 9)
+      pdf.text(`Página ${pagina}`, right, pageHeight - 9, { align: "right" })
+    }
 
-    // Borde inferior amarillo del encabezado
-    pdf.setFillColor(255, 204, 0); // Amarillo #FFCC00
-    pdf.rect(0, 35, pageWidth, 2, "F");
+    const nuevaPagina = () => {
+      dibujarPiePagina()
+      pdf.addPage()
+      pagina += 1
+      dibujarEncabezadoPagina(false)
+      y = 34
+    }
 
-    pdf.setTextColor(255, 204, 0);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(22);
-    pdf.text("CONSTRUCCIONES TGP SAS", 15, 18);
+    const asegurarEspacio = (alto = 10) => {
+      if (y + alto > pageHeight - 21) nuevaPagina()
+    }
 
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(12);
-    pdf.text("INFORME CATORCENAL DE NÓMINA", 15, 27);
+    const tituloSeccion = (numero, titulo) => {
+      asegurarEspacio(15)
+      pdf.setFillColor(255, 204, 0)
+      pdf.roundedRect(margin, y - 3.5, 7, 7, 1, 1, "F")
+      pdf.setTextColor(23, 24, 25)
+      pdf.setFont("helvetica", "bold")
+      pdf.setFontSize(9)
+      pdf.text(String(numero), margin + 3.5, y + 1.3, { align: "center" })
+      pdf.text(titulo.toUpperCase(), margin + 11, y + 1.3)
+      pdf.setDrawColor(220, 223, 228)
+      pdf.line(margin + 11, y + 4, right, y + 4)
+      y += 11
+    }
 
-    // 2. METADATOS DEL REPORTE
-    pdf.setTextColor(50, 50, 50);
-    pdf.setFontSize(10);
-    pdf.setFont("helvetica", "bold");
-    pdf.text("Fecha de Generación:", 15, 50);
-    pdf.setFont("helvetica", "normal");
-    pdf.text(fechaArchivo(), 55, 50);
+    const encabezadoTablaPersonal = () => {
+      asegurarEspacio(10)
+      pdf.setFillColor(37, 40, 44)
+      pdf.roundedRect(margin, y, contentWidth, 8, 1, 1, "F")
+      pdf.setFont("helvetica", "bold")
+      pdf.setFontSize(7)
+      pdf.setTextColor(255, 204, 0)
+      pdf.text("EMPLEADO", margin + 4, y + 5.3)
+      pdf.text("DÍAS", 111, y + 5.3, { align: "center" })
+      pdf.text("ADICIONAL", 145, y + 5.3, { align: "right" })
+      pdf.text("DESCUENTO", 171, y + 5.3, { align: "right" })
+      pdf.text("NETO A PAGAR", right - 3, y + 5.3, { align: "right" })
+      y += 9
+    }
 
-    pdf.setFont("helvetica", "bold");
-    pdf.text("Total Empleados:", 15, 56);
-    pdf.setFont("helvetica", "normal");
-    pdf.text(String(resumenNomina.length), 45, 56);
+    const encabezadoTablaExternos = () => {
+      asegurarEspacio(10)
+      pdf.setFillColor(37, 40, 44)
+      pdf.roundedRect(margin, y, contentWidth, 8, 1, 1, "F")
+      pdf.setFont("helvetica", "bold")
+      pdf.setFontSize(7)
+      pdf.setTextColor(255, 204, 0)
+      pdf.text("PERSONA / NEGOCIO", margin + 4, y + 5.3)
+      pdf.text("CONCEPTO", 125, y + 5.3)
+      pdf.text("VALOR", right - 3, y + 5.3, { align: "right" })
+      y += 9
+    }
 
-    // 3. ENCABEZADO DE LA TABLA
-    let y = 68;
-    pdf.setFillColor(0, 0, 0);
-    pdf.rect(15, y, pageWidth - 30, 10, "F");
+    // Primera página: portada ejecutiva y resumen
+    dibujarEncabezadoPagina(true)
+    y = 49
 
-    pdf.setTextColor(255, 204, 0);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(10);
-    pdf.text("EMPLEADO", 20, y + 7);
-    pdf.text("DÍAS", 135, y + 7, { align: "center" });
-    pdf.text("TOTAL PAGADO", 190, y + 7, { align: "right" });
+    pdf.setTextColor(90, 96, 105)
+    pdf.setFont("helvetica", "normal")
+    pdf.setFontSize(8)
+    pdf.text("Fecha de generación", margin, y)
+    pdf.text("Personal liquidado", 82, y)
+    pdf.text("Pagos externos", 143, y)
 
-    y += 10;
+    pdf.setTextColor(23, 24, 25)
+    pdf.setFont("helvetica", "bold")
+    pdf.setFontSize(9)
+    pdf.text(fechaArchivo(), margin, y + 5)
+    pdf.text(String(resumenNomina.length), 82, y + 5)
+    pdf.text(String(pagosContratistas.length), 143, y + 5)
 
-    // 4. FILAS DE LA TABLA (Con estilo cebra)
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(10);
+    y += 16
+    const metricas = [
+      { label: "TOTAL PERSONAL", value: dinero(totalPersonal), x: margin, w: 57 },
+      { label: "PAGOS EXTERNOS", value: dinero(totalContratistas), x: margin + 61, w: 57 },
+      { label: "TOTAL GENERAL", value: dinero(totalResumenNomina), x: margin + 122, w: 61 }
+    ]
+
+    metricas.forEach((item, index) => {
+      pdf.setFillColor(index === 2 ? 23 : 246, index === 2 ? 24 : 247, index === 2 ? 25 : 249)
+      pdf.roundedRect(item.x, y, item.w, 20, 2, 2, "F")
+      pdf.setFont("helvetica", "bold")
+      pdf.setFontSize(6.5)
+      pdf.setTextColor(index === 2 ? 255 : 105, index === 2 ? 204 : 110, index === 2 ? 0 : 118)
+      pdf.text(item.label, item.x + 4, y + 6)
+      pdf.setFontSize(index === 2 ? 9 : 8)
+      pdf.setTextColor(index === 2 ? 255 : 35, index === 2 ? 204 : 39, index === 2 ? 0 : 43)
+      pdf.text(item.value, item.x + 4, y + 14)
+    })
+
+    y += 30
+    tituloSeccion("1", "Liquidación de personal")
+    encabezadoTablaPersonal()
 
     resumenNomina.forEach((emp, index) => {
-      // Fondo intercalado gris muy claro
+      asegurarEspacio(8)
       if (index % 2 === 0) {
-        pdf.setFillColor(248, 250, 252);
-        pdf.rect(15, y, pageWidth - 30, 9, "F");
+        pdf.setFillColor(247, 248, 250)
+        pdf.rect(margin, y, contentWidth, 7.5, "F")
       }
+      pdf.setDrawColor(231, 233, 237)
+      pdf.line(margin, y + 7.5, right, y + 7.5)
+      pdf.setFont("helvetica", "normal")
+      pdf.setFontSize(7)
+      pdf.setTextColor(48, 53, 60)
+      const nombre = texto(emp.nombre)
+      pdf.text(nombre.length > 39 ? `${nombre.slice(0, 36)}...` : nombre, margin + 4, y + 5)
+      pdf.text(String(emp.dias ?? 0), 111, y + 5, { align: "center" })
+      pdf.text(dinero(emp.valorExtra), 145, y + 5, { align: "right" })
+      pdf.setTextColor(166, 72, 65)
+      pdf.text(dinero(emp.descuento), 171, y + 5, { align: "right" })
+      pdf.setFont("helvetica", "bold")
+      pdf.setTextColor(35, 39, 43)
+      pdf.text(dinero(emp.total), right - 3, y + 5, { align: "right" })
+      y += 7.5
+    })
 
-      // Línea divisoria inferior
-      pdf.setDrawColor(226, 232, 240);
-      pdf.setLineWidth(0.5);
-      pdf.line(15, y + 9, pageWidth - 15, y + 9);
+    asegurarEspacio(19)
+    y += 3
+    pdf.setFont("helvetica", "normal")
+    pdf.setFontSize(7.5)
+    pdf.setTextColor(166, 72, 65)
+    pdf.text("Total descuentos aplicados", 139, y + 3, { align: "right" })
+    pdf.text(dinero(totalDescuentosPersonal), right - 3, y + 3, { align: "right" })
+    y += 6
+    pdf.setFont("helvetica", "bold")
+    pdf.setTextColor(35, 39, 43)
+    pdf.text("Subtotal personal neto", 139, y + 3, { align: "right" })
+    pdf.text(dinero(totalPersonal), right - 3, y + 3, { align: "right" })
+    y += 12
 
-      pdf.setTextColor(30, 41, 59); // Gris muy oscuro para el texto
-      
-      // Textos
-      pdf.text(emp.nombre.substring(0, 45), 20, y + 6);
-      pdf.text(String(emp.dias), 135, y + 6, { align: "center" });
-      pdf.text(formato(emp.total), 190, y + 6, { align: "right" });
+    if (pagosContratistas.length > 0) {
+      tituloSeccion("2", "Pagos a contratistas y terceros")
+      encabezadoTablaExternos()
 
-      y += 9;
+      pagosContratistas.forEach((pago, index) => {
+        asegurarEspacio(8)
+        if (index % 2 === 0) {
+          pdf.setFillColor(247, 248, 250)
+          pdf.rect(margin, y, contentWidth, 7.5, "F")
+        }
+        pdf.setDrawColor(231, 233, 237)
+        pdf.line(margin, y + 7.5, right, y + 7.5)
+        pdf.setFont("helvetica", "normal")
+        pdf.setFontSize(7)
+        pdf.setTextColor(48, 53, 60)
+        const nombre = texto(pago.nombre)
+        pdf.text(nombre.length > 48 ? `${nombre.slice(0, 45)}...` : nombre, margin + 4, y + 5)
+        pdf.text(texto(pago.concepto).slice(0, 25), 125, y + 5)
+        pdf.setFont("helvetica", "bold")
+        pdf.text(dinero(pago.valor), right - 3, y + 5, { align: "right" })
+        y += 7.5
+      })
 
-      // Paginación automática si se llena la hoja
-      if (y > pageHeight - 40) {
-        pdf.addPage();
-        y = 20;
-        
-        // Volver a pintar el encabezado de la tabla en la nueva hoja
-        pdf.setFillColor(0, 0, 0);
-        pdf.rect(15, y, pageWidth - 30, 10, "F");
-        pdf.setTextColor(255, 204, 0);
-        pdf.setFont("helvetica", "bold");
-        pdf.text("EMPLEADO", 20, y + 7);
-        pdf.text("DÍAS", 135, y + 7, { align: "center" });
-        pdf.text("TOTAL PAGADO", 190, y + 7, { align: "right" });
-        
-        y += 10;
-        pdf.setFont("helvetica", "normal");
-      }
-    });
-
-    // 5. BLOQUE DE GRAN TOTAL
-    y += 8;
-    
-    // Evitar que el total quede huérfano al final de la página
-    if (y > pageHeight - 30) {
-      pdf.addPage();
-      y = 20;
+      asegurarEspacio(12)
+      y += 3
+      pdf.setFont("helvetica", "bold")
+      pdf.setFontSize(8)
+      pdf.setTextColor(35, 39, 43)
+      pdf.text("Subtotal pagos externos", 139, y + 3, { align: "right" })
+      pdf.text(dinero(totalContratistas), right - 3, y + 3, { align: "right" })
+      y += 12
     }
 
-    pdf.setFillColor(0, 0, 0);
-    pdf.rect(110, y, pageWidth - 125, 14, "F");
+    asegurarEspacio(25)
+    y += 2
+    pdf.setFillColor(23, 24, 25)
+    pdf.roundedRect(margin, y, contentWidth, 17, 2, 2, "F")
+    pdf.setFillColor(255, 204, 0)
+    pdf.rect(margin, y, 2, 17, "F")
+    pdf.setFont("helvetica", "bold")
+    pdf.setFontSize(8)
+    pdf.setTextColor(255, 255, 255)
+    pdf.text("TOTAL GENERAL A PAGAR", margin + 7, y + 7)
+    pdf.setFontSize(12)
+    pdf.setTextColor(255, 204, 0)
+    pdf.text(dinero(totalResumenNomina), right - 5, y + 11, { align: "right" })
 
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(12);
-    pdf.text("TOTAL NÓMINA:", 115, y + 9);
+    y += 24
+    if (y < pageHeight - 25) {
+      pdf.setFont("helvetica", "italic")
+      pdf.setFontSize(7)
+      pdf.setTextColor(120, 125, 133)
+      pdf.text(
+        `Resumen de ${resumenNomina.length} empleado(s), ${totalDias} día(s) liquidados y ${pagosContratistas.length} pago(s) externo(s).`,
+        margin, y
+      )
+    }
 
-    pdf.setTextColor(255, 204, 0);
-    pdf.text(formato(totalResumenNomina), 190, y + 9, { align: "right" });
+    // Numeración final en todas las páginas
+    const totalPaginas = pdf.internal.getNumberOfPages()
+    for (let i = 1; i <= totalPaginas; i++) {
+      pdf.setPage(i)
+      if (i > 1) {
+        pdf.setDrawColor(220, 223, 228)
+        pdf.line(margin, pageHeight - 15, right, pageHeight - 15)
+        pdf.setFont("helvetica", "normal")
+        pdf.setFontSize(7)
+        pdf.setTextColor(125, 130, 138)
+        pdf.text("Documento generado por el sistema TGP Nómina", margin, pageHeight - 9)
+      }
+      pdf.setFont("helvetica", "normal")
+      pdf.setFontSize(7)
+      pdf.setTextColor(125, 130, 138)
+      pdf.text(`Página ${i} de ${totalPaginas}`, right, pageHeight - 9, { align: "right" })
+    }
 
-    // 6. PIE DE PÁGINA
-    pdf.setTextColor(150, 150, 150);
-    pdf.setFontSize(8);
-    pdf.setFont("helvetica", "normal");
-    pdf.text("Documento generado automáticamente por TGP Nómina", pageWidth / 2, pageHeight - 10, { align: "center" });
-
-    pdf.save(`Informe_Nomina_${fechaArchivo()}.pdf`);
+    pdf.save(`Informe_Quincenal_TGP_${fechaArchivo()}.pdf`)
   }
 
   const sueldo = valores.dias * (empleadoActivo?.valorDia || 0)
@@ -596,58 +812,96 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
         )}
 
 
-        {mostrarEditarEmpleado && (
-        <div style={overlayStyle}>
-          <div style={modalPro}>
-            <h2>Editar Empleado</h2>
+        {mostrarEditarEmpleado && empleadoEditar && (
+          <div className="nomina-overlay">
+            <div className="nomina-modal-editar">
+              <div className="nomina-modal-header">
+                <div>
+                  <span className="nomina-eyebrow">GESTIÓN DE PERSONAL</span>
+                  <h2>Editar empleado</h2>
+                  <p>Actualiza la información personal y la tarifa del trabajador.</p>
+                </div>
+                <button
+                  type="button"
+                  className="nomina-modal-cerrar"
+                  onClick={() => {
+                    setMostrarEditarEmpleado(false)
+                    setEmpleadoEditar(null)
+                  }}
+                  aria-label="Cerrar ventana"
+                >×</button>
+              </div>
 
-            <Input
-              label="Nombre"
-              value={empleadoEditar?.nombre || ""}
-              onChange={(v) =>
-                setEmpleadoEditar({
-                  ...empleadoEditar,
-                  nombre: v
-                })
-              }
-            />
+              <div className="nomina-formulario-editar">
+                <div className="nomina-campo">
+                  <label htmlFor="editar-nombre">Nombre completo</label>
+                  <input
+                    id="editar-nombre"
+                    type="text"
+                    autoComplete="name"
+                    value={empleadoEditar.nombre || ""}
+                    onChange={e => setEmpleadoEditar({ ...empleadoEditar, nombre: e.target.value })}
+                    placeholder="Nombre completo del empleado"
+                  />
+                </div>
 
-            <Input
-              label="Valor Día"
-              type="number"
-              value={empleadoEditar?.valorDia || ""}
-              onChange={(v) =>
-                setEmpleadoEditar({
-                  ...empleadoEditar,
-                  valorDia: v
-                })
-              }
-            />
+                <div className="nomina-campo">
+                  <label htmlFor="editar-documento">Documento de identidad</label>
+                  <input
+                    id="editar-documento"
+                    type="text"
+                    inputMode="numeric"
+                    value={empleadoEditar.documento || ""}
+                    onChange={e => setEmpleadoEditar({ ...empleadoEditar, documento: e.target.value })}
+                    placeholder="Número de documento"
+                  />
+                </div>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "10px",
-                marginTop: "20px"
-              }}
-            >
-              <button
-                style={btnGuardar}
-                onClick={actualizarEmpleado}
-              >
-                Guardar
-              </button>
+                <div className="nomina-campo">
+                  <label htmlFor="editar-celular">Teléfono / WhatsApp</label>
+                  <input
+                    id="editar-celular"
+                    type="tel"
+                    autoComplete="tel"
+                    value={empleadoEditar.celular || ""}
+                    onChange={e => setEmpleadoEditar({ ...empleadoEditar, celular: e.target.value })}
+                    placeholder="Número de contacto"
+                  />
+                </div>
 
-              <button
-                style={btnCancelar}
-                onClick={() => setMostrarEditarEmpleado(false)}
-              >
-                Cancelar
-              </button>
+                <div className="nomina-campo">
+                  <label htmlFor="editar-valor-dia">Valor del día laborado (COP)</label>
+                  <input
+                    id="editar-valor-dia"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputMode="numeric"
+                    value={empleadoEditar.valorDia ?? ""}
+                    onChange={e => setEmpleadoEditar({ ...empleadoEditar, valorDia: e.target.value })}
+                    placeholder="Ej. 80000"
+                  />
+                </div>
+              </div>
+
+              <div className="nomina-modal-acciones">
+                <button
+                  type="button"
+                  className="nomina-btn-cancelar"
+                  onClick={() => {
+                    setMostrarEditarEmpleado(false)
+                    setEmpleadoEditar(null)
+                  }}
+                >Cancelar</button>
+                <button
+                  type="button"
+                  className="nomina-btn-guardar"
+                  onClick={actualizarEmpleado}
+                >Guardar cambios</button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* MODAL INFORME QUINCENAL */}
               {mostrarInforme && (
@@ -693,6 +947,12 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
                         style={btnCancelar}
                         onClick={() => {
                            setMostrarInforme(false)
+                           setFaltas({})
+                           setDiasExtra({})
+                           setValoresExtra({})
+                           setDescuentos({})
+                           setPagosContratistas([])
+                           setNuevoContratista({ nombre: "", concepto: "Abono", valor: "" })
                            setMostrarFaltas(true)
                         }}
                       >
@@ -712,27 +972,34 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
 
 
     {mostrarFaltas && (
-          <div style={overlayStyle}>
-            <div
-              style={{
-                ...modalPro,
-                maxWidth: "600px",
-                color: "#000"
-              }}
-            >
-              <h2 style={{ marginTop: 0, color: "#000", fontSize: "22px", fontWeight: "900" }}>
-                ⚖️ Ajuste de Días
-              </h2>
+          <div style={overlayStyle} className="nomina-ajustes-overlay">
+            <div className="nomina-ajustes-modal" style={{ ...modalPro, maxWidth: "1180px", color: "#000" }}>
+              <header className="nomina-ajustes-header">
+                <div className="nomina-ajustes-header-copy">
+                  <span className="nomina-ajustes-eyebrow">CONSTRUCCIONES TGP S.A.S. · GESTIÓN ADMINISTRATIVA</span>
+                  <h2>Ajustes de nómina y pagos adicionales</h2>
+                  <p>Revisa las novedades de cada empleado y registra los pagos externos antes de generar el informe quincenal.</p>
+                </div>
+                <div className="nomina-ajustes-header-mark">TGP</div>
+              </header>
 
-              <p style={{ color: "#64748b", marginBottom: "20px", fontSize: "14px" }}>
-                Modifica los días de la catorcena base (14 días).
-              </p>
+              <div className="nomina-ajustes-instruccion">
+                <span className="nomina-ajustes-info-icon">i</span>
+                <span>Los campos que dejes vacíos se tomarán como <strong>0</strong>. Verifica los valores antes de generar el informe.</span>
+              </div>
 
               {/* Encabezados de columnas */}
-              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: "10px", borderBottom: "2px solid #e2e8f0", marginBottom: "10px", fontWeight: "800", fontSize: "11px", color: "#94a3b8", textTransform: "uppercase" }}>
-                <div style={{ width: "40%" }}>Empleado</div>
-                <div style={{ width: "25%", textAlign: "center" }}>Faltas (-)</div>
-                <div style={{ width: "25%", textAlign: "center" }}>Extras (+)</div>
+              <section className="nomina-ajustes-personal">
+                <div className="nomina-ajustes-section-heading">
+                  <div><span>01</span><div><h3>Novedades del personal</h3><p>Registra ausencias, días adicionales, valores extra y descuentos.</p></div></div>
+                  <small>{empleados.filter(emp => emp.activo).length} empleados activos</small>
+                </div>
+              <div className="nomina-ajuste-encabezados">
+                <div>Empleado</div>
+                <div>Faltas</div>
+                <div>Días extra</div>
+                <div>Adicional ($)</div>
+                <div>Descuento ($)</div>
               </div>
 
               <div
@@ -747,20 +1014,14 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
                   .map(emp => (
                     <div
                       key={emp.id}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        padding: "12px 0",
-                        borderBottom: "1px solid #f1f5f9"
-                      }}
+                      className="nomina-ajuste-fila"
                     >
-                      <strong style={{ color: "#0f172a", width: "40%", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <strong className="nomina-ajuste-nombre" title={emp.nombre}>
                         {emp.nombre}
                       </strong>
 
                       {/* Input de Faltas */}
-                      <div style={{ width: "25%", textAlign: "center" }}>
+                      <div className="nomina-ajuste-control">
                         <input
                           type="number"
                           min="0"
@@ -783,7 +1044,7 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
                       </div>
 
                       {/* Input de Días Extra */}
-                      <div style={{ width: "25%", textAlign: "center" }}>
+                      <div className="nomina-ajuste-control">
                         <input
                           type="number"
                           min="0"
@@ -803,17 +1064,112 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
                           }}
                         />
                       </div>
+
+                      {/* Valor monetario adicional para este empleado */}
+                      <div className="nomina-ajuste-control">
+                        <input
+                          type="number"
+                          min="0"
+                          step="1000"
+                          placeholder="0"
+                          value={valoresExtra[emp.id] || ""}
+                          onChange={(e) => setValoresExtra({ ...valoresExtra, [emp.id]: e.target.value })}
+                          aria-label={`Valor adicional para ${emp.nombre}`}
+                        />
+                      </div>
+
+                      {/* Descuento monetario para este empleado */}
+                      <div className="nomina-ajuste-control">
+                        <input
+                          type="number"
+                          min="0"
+                          step="1000"
+                          placeholder="0"
+                          value={descuentos[emp.id] || ""}
+                          onChange={(e) => setDescuentos({ ...descuentos, [emp.id]: e.target.value })}
+                          aria-label={`Descuento para ${emp.nombre}`}
+                        />
+                      </div>
                     </div>
                   ))}
               </div>
+              </section>
 
-              <div
-                style={{
-                  display: "flex",
-                  gap: "10px",
-                  marginTop: "25px"
-                }}
-              >
+              <section className="nomina-contratistas-panel">
+                <div className="nomina-contratistas-titulo">
+                  <div>
+                    <h3>Pagos a contratistas externos</h3>
+                    <p>Registra personas o negocios que deban incluirse en este informe.</p>
+                  </div>
+                  <span>{pagosContratistas.length} registro(s)</span>
+                </div>
+
+                <div className="nomina-contratistas-form">
+                  <label>
+                    Persona o negocio
+                    <input
+                      type="text"
+                      value={nuevoContratista.nombre}
+                      onChange={(e) => setNuevoContratista({ ...nuevoContratista, nombre: e.target.value })}
+                      placeholder="Nombre o razón social"
+                    />
+                  </label>
+
+                  <label>
+                    Concepto
+                    <select
+                      value={nuevoContratista.concepto}
+                      onChange={(e) => setNuevoContratista({ ...nuevoContratista, concepto: e.target.value })}
+                    >
+                      <option value="Abono">Abono</option>
+                      <option value="Pago completo">Pago completo</option>
+                      <option value="Excedente">Excedente</option>
+                      <option value="Otro">Otro</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Valor (COP)
+                    <input
+                      type="number"
+                      min="1"
+                      step="1000"
+                      value={nuevoContratista.valor}
+                      onChange={(e) => setNuevoContratista({ ...nuevoContratista, valor: e.target.value })}
+                      placeholder="0"
+                    />
+                  </label>
+
+                  <button type="button" className="nomina-contratista-agregar" onClick={agregarPagoContratista}>
+                    + Agregar pago
+                  </button>
+                </div>
+
+                {pagosContratistas.length > 0 && (
+                  <div className="nomina-contratistas-lista">
+                    {pagosContratistas.map(pago => (
+                      <div className="nomina-contratista-item" key={pago.id}>
+                        <div>
+                          <strong>{pago.nombre}</strong>
+                          <span>{pago.concepto}</span>
+                        </div>
+                        <strong>{formato(pago.valor)}</strong>
+                        <button type="button" onClick={() => eliminarPagoContratista(pago.id)} aria-label={`Eliminar pago de ${pago.nombre}`}>
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                    <div className="nomina-contratistas-total">
+                      <span>Total contratistas</span>
+                      <strong>{formato(pagosContratistas.reduce((sum, pago) => sum + Number(pago.valor || 0), 0))}</strong>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <div className="nomina-ajustes-footer">
+                <div className="nomina-ajustes-footer-note">Confirma que todas las novedades estén correctas antes de continuar.</div>
+                <div className="nomina-ajustes-footer-actions">
                 <button
                   style={btnGuardar}
                   onClick={generarNominaConFaltas}
@@ -825,99 +1181,78 @@ const [empleadoEditar, setEmpleadoEditar] = useState(null)
                   style={btnCancelar}
                   onClick={() => {
                     setMostrarFaltas(false)
-                    setFaltas({})     // Limpiamos los campos al cancelar
-                    setDiasExtra({})  // Limpiamos los campos al cancelar
+                    setFaltas({})
+                    setDiasExtra({})
+                    setValoresExtra({})
+                    setDescuentos({})
+                    setPagosContratistas([])
+                    setNuevoContratista({ nombre: "", concepto: "Abono", valor: "" })
                   }}
                 >
                   Cancelar
                 </button>
+                </div>
               </div>
             </div>
           </div>
         )}
 
       {mostrarResumenNomina && (
-      <div style={overlayStyle}>
-        <div
-          style={{
-        ...modalPro,
-        maxWidth: "700px",
-        background: "#fff",
-        color: "#000"
-        }}
-        >
-          <h2 style={{ marginTop: 0 }}>
-            📊 Resumen Nómina Quincenal
-          </h2>
+        <div style={overlayStyle}>
+          <div style={{ ...modalPro, maxWidth: "760px", background: "#fff", color: "#000" }}>
+            <h2 style={{ marginTop: 0, color: "#202327" }}>Resumen de nómina catorcenal</h2>
+            <p style={{ color: "#667085", fontSize: "13px", marginTop: "-8px" }}>
+              Revisa los valores del personal y los pagos externos antes de generar el informe.
+            </p>
 
-          <div
-            style={{
-              maxHeight: "400px",
-              overflowY: "auto"
-            }}
-          >
-            {resumenNomina.map(emp => (
-              <div
-                key={emp.id}
-                style={{
-                  padding: "12px",
-                  borderBottom: "1px solid #000"
-                }}
-              >
-                <strong>{emp.nombre}</strong>
-
-                <div>
-                  Valor día: {formato(emp.valorDia)}
+            <div style={{ maxHeight: "430px", overflowY: "auto" }}>
+              <h3 style={{ fontSize: "13px", color: "#344054", margin: "16px 0 8px" }}>Personal</h3>
+              {resumenNomina.map(emp => (
+                <div key={emp.id} className="nomina-resumen-fila">
+                  <div>
+                    <strong>{emp.nombre}</strong>
+                    <span>{emp.dias} días · Base: {formato(emp.totalBase ?? (emp.dias * emp.valorDia))}</span>
+                    {Number(emp.valorExtra || 0) > 0 && <span>Valor adicional: {formato(emp.valorExtra)}</span>}
+                    {Number(emp.descuento || 0) > 0 && <span className="nomina-resumen-descuento">Descuento: -{formato(emp.descuento)}</span>}
+                  </div>
+                  <strong>{formato(emp.total)}</strong>
                 </div>
+              ))}
 
-                <div>
-                  Días: {emp.dias}
-                </div>
-
-                <div>
-                  Total: {formato(emp.total)}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div
-            style={{
-              marginTop: "20px",
-              padding: "15px",
-              background: "#000",
-              color: "#FFD000",
-              borderRadius: "12px",
-              fontWeight: "900",
-              fontSize: "20px"
-            }}
-          >
-            Total Nómina: {formato(totalResumenNomina)}
-          </div>
-            <div
-              style={{
-              display: "flex",
-              gap: "10px",
-              marginTop: "20px"
-            }}
-          >
-            <button
-              style={btnGuardar}
-              onClick={descargarInformeQuincenal}
-            >
-              📄 Descargar PDF
-            </button>
-
-            <button
-              style={btnCancelar}
-              onClick={() => setMostrarResumenNomina(false)}
-            >
-              Cerrar
-            </button>
+              {pagosContratistas.length > 0 && (
+                <>
+                  <h3 style={{ fontSize: "13px", color: "#344054", margin: "20px 0 8px" }}>Contratistas externos</h3>
+                  {pagosContratistas.map(pago => (
+                    <div key={pago.id} className="nomina-resumen-fila">
+                      <div>
+                        <strong>{pago.nombre}</strong>
+                        <span>{pago.concepto}</span>
+                      </div>
+                      <strong>{formato(pago.valor)}</strong>
+                    </div>
+                  ))}
+                </>
+              )}
             </div>
+
+            <div className="nomina-resumen-totales">
+              <div><span>Descuentos de personal</span><strong>{formato(resumenNomina.reduce((sum, emp) => sum + Number(emp.descuento || 0), 0))}</strong></div>
+              <div><span>Subtotal personal (neto)</span><strong>{formato(resumenNomina.reduce((sum, emp) => sum + Number(emp.total || 0), 0))}</strong></div>
+              <div><span>Subtotal contratistas</span><strong>{formato(pagosContratistas.reduce((sum, pago) => sum + Number(pago.valor || 0), 0))}</strong></div>
+              <div className="nomina-resumen-total-general"><span>Total general</span><strong>{formato(totalResumenNomina)}</strong></div>
+            </div>
+
+            <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+              <button style={btnGuardar} onClick={descargarInformeQuincenal}>
+                Descargar informe PDF
+              </button>
+              <button style={btnCancelar} onClick={() => setMostrarResumenNomina(false)}>
+                Cerrar
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-    )}
+      )}
       </div>
     )
   }

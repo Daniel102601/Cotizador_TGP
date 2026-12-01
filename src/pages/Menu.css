@@ -1,0 +1,686 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+/* =====================================================
+   CONSTRUCCIONES TGP S.A.S.
+   MAIN SCREEN — RESPONSIVE DESIGN SYSTEM
+   ===================================================== */
+
+:root {
+  --tgp-yellow: #FFCC00;
+  --tgp-yellow-hover: #E6B800;
+  --tgp-yellow-light: #FFF7D6;
+
+  --tgp-black: #171819;
+  --tgp-dark: #222426;
+  --tgp-white: #FFFFFF;
+
+  --tgp-bg: #F4F5F7;
+  --tgp-gray: #777777;
+  --tgp-text: #252525;
+  --tgp-border: #E8E9EC;
+
+  --tgp-radius: 14px;
+  --tgp-shadow: 0 5px 20px rgba(0,0,0,.045);
+  --tgp-shadow-hover: 0 16px 35px rgba(0,0,0,.09);
+}
+
+/* =====================================================
+   MAIN CONTAINER
+   ===================================================== */
+
+.tgp-container {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  background: var(--tgp-bg);
+  color: var(--tgp-text);
+  font-family: 'Poppins', sans-serif;
+
+  overflow: hidden;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.tgp-container .tgp-header {
+  width: 100%;
+  min-height: 245px;
+
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 45px);
+
+  padding: 38px clamp(24px, 8vw, 120px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background:
+    linear-gradient(115deg, #171819 0%, #202224 65%, #292B2D 100%);
+
+  color: white;
+}
+
+/* Decoración de fondo */
+
+.tgp-container .tgp-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+
+  width: 430px;
+  height: 430px;
+
+  right: -120px;
+  top: -260px;
+
+  border: 1px solid rgba(255,204,0,.15);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 35px rgba(255,204,0,.025),
+    0 0 0 75px rgba(255,204,0,.018);
+}
+
+.tgp-container .tgp-header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+
+  width: 180px;
+  height: 180px;
+
+  right: 18%;
+  bottom: -145px;
+
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 50%;
+}
+
+/* LOGO */
+
+.tgp-container .tgp-logo-container {
+  width: clamp(105px, 12vw, 155px);
+  height: clamp(105px, 12vw, 155px);
+
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 7px;
+
+  background: #FFFFFF;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 16px;
+
+  box-shadow: 0 8px 25px rgba(0,0,0,.22);
+}
+
+.tgp-container .tgp-logo-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* HEADER TEXT */
+
+.tgp-container .tgp-header-text {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.tgp-container .tgp-eyebrow {
+  display: inline-block;
+
+  color: var(--tgp-yellow);
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.tgp-container .tgp-header h1 {
+  margin: 10px 0 8px;
+
+  color: white;
+
+  font-size: clamp(27px, 4vw, 45px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.tgp-container .tgp-header h1 span {
+  color: var(--tgp-yellow);
+}
+
+.tgp-container .tgp-header-text p {
+  max-width: 520px;
+  margin: 0;
+
+  color: #B8B9BA;
+  font-size: clamp(11px, 1.1vw, 13px);
+  line-height: 1.7;
+}
+
+/* HEADER DECORATION */
+
+.tgp-container .tgp-header-decoration {
+  margin-left: auto;
+  flex: 0 0 auto;
+
+  position: relative;
+  z-index: 1;
+
+  text-align: right;
+}
+
+.tgp-container .decoration-line {
+  width: 65px;
+  height: 4px;
+
+  margin-left: auto;
+  margin-bottom: 13px;
+
+  background: var(--tgp-yellow);
+  border-radius: 5px;
+}
+
+.tgp-container .tgp-header-decoration span {
+  color: #AAAAAA;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.7px;
+}
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+
+.tgp-container .tgp-main {
+  width: 100%;
+  max-width: 1440px;
+
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 65px) clamp(20px, 6vw, 85px);
+
+  flex: 1;
+}
+
+/* SECTION TITLE */
+
+.tgp-container .tgp-section-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.tgp-container .section-label {
+  color: #A18A25;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.tgp-container .tgp-section-title h2 {
+  margin: 8px 0 5px;
+
+  color: var(--tgp-black);
+  font-size: clamp(21px, 2.4vw, 27px);
+  font-weight: 700;
+  letter-spacing: -.7px;
+  line-height: 1.3;
+}
+
+.tgp-container .tgp-section-title p {
+  margin: 0;
+
+  color: #858585;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* MODULE COUNTER */
+
+.tgp-container .module-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.tgp-container .module-count strong {
+  color: var(--tgp-black);
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tgp-container .module-count span {
+  margin-top: 7px;
+
+  color: #999999;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+}
+
+/* =====================================================
+   MODULE GRID
+   ===================================================== */
+
+.tgp-container .tgp-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+
+  width: 100%;
+}
+
+/* =====================================================
+   MODULE CARDS
+   ===================================================== */
+
+.tgp-container .tgp-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 215px;
+
+  padding: 25px 28px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background: var(--tgp-white);
+  border: 1px solid var(--tgp-border);
+  border-radius: var(--tgp-radius);
+
+  color: var(--tgp-text);
+  text-align: left;
+  font-family: inherit;
+
+  box-shadow: var(--tgp-shadow);
+
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    border-color .25s ease;
+}
+
+.tgp-container .tgp-card:hover {
+  transform: translateY(-5px);
+
+  border-color: #E5C33B;
+  box-shadow: var(--tgp-shadow-hover);
+}
+
+.tgp-container .tgp-card:focus-visible {
+  outline: 3px solid var(--tgp-yellow);
+  outline-offset: 4px;
+}
+
+/* CARD TOP */
+
+.tgp-container .card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+/* ICON */
+
+.tgp-container .card-icon {
+  width: 55px;
+  height: 55px;
+  flex: 0 0 55px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--tgp-yellow-light);
+  border: 1px solid #F5E7A8;
+  border-radius: 12px;
+
+  color: var(--tgp-black);
+
+  transition:
+    background .25s ease,
+    transform .25s ease;
+}
+
+.tgp-container .tgp-card:hover .card-icon {
+  background: var(--tgp-yellow);
+  transform: scale(1.05);
+}
+
+/* CARD NUMBER */
+
+.tgp-container .card-number {
+  color: #C4C6C8;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* CARD CONTENT */
+
+.tgp-container .card-content {
+  margin-top: 22px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tgp-container .card-content h3 {
+  margin: 0;
+
+  color: var(--tgp-black);
+
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 700;
+  line-height: 1.4;
+
+  opacity: 1;
+  visibility: visible;
+}
+
+.tgp-container .card-content p {
+  max-width: 440px;
+  margin: 0;
+
+  color: #858585;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+/* CARD BOTTOM */
+
+.tgp-container .card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+
+  border-top: 1px solid #EEEEEE;
+}
+
+.tgp-container .card-bottom > span:first-child {
+  color: #777777;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.tgp-container .card-arrow {
+  color: var(--tgp-black);
+  font-size: 21px;
+  line-height: 1;
+
+  transition:
+    transform .2s ease,
+    color .2s ease;
+}
+
+.tgp-container .tgp-card:hover .card-arrow {
+  color: #A18A25;
+  transform: translate(4px, -3px);
+}
+
+/* YELLOW ACCENT */
+
+.tgp-container .card-accent {
+  position: absolute;
+  z-index: -1;
+
+  width: 0;
+  height: 4px;
+
+  bottom: 0;
+  left: 0;
+
+  background: var(--tgp-yellow);
+  border-radius: 0 5px 0 0;
+
+  transition: width .3s ease;
+}
+
+.tgp-container .tgp-card:hover .card-accent {
+  width: 100%;
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+
+.tgp-container .tgp-footer {
+  width: 100%;
+  min-height: 68px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+  padding: 18px clamp(20px, 8vw, 120px);
+
+  background: white;
+  border-top: 1px solid var(--tgp-border);
+
+  color: #999999;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .8px;
+}
+
+.tgp-container .footer-highlight {
+  color: var(--tgp-black);
+  font-weight: 800;
+}
+
+/* =====================================================
+   LARGE SCREENS
+   ===================================================== */
+
+@media (min-width: 1500px) {
+  .tgp-container .tgp-header {
+    padding-left: max(9%, calc((100% - 1440px) / 2));
+    padding-right: max(9%, calc((100% - 1440px) / 2));
+  }
+
+  .tgp-container .tgp-card {
+    min-height: 235px;
+    padding: 30px 32px;
+  }
+}
+
+/* =====================================================
+   TABLETS / SMALL LAPTOPS
+   ===================================================== */
+
+@media (max-width: 900px) {
+  .tgp-container .tgp-header {
+    min-height: 210px;
+    padding: 30px 5%;
+    gap: 25px;
+  }
+
+  .tgp-container .tgp-header-decoration {
+    display: none;
+  }
+
+  .tgp-container .tgp-main {
+    padding: 40px 30px;
+  }
+
+  .tgp-container .tgp-grid {
+    gap: 17px;
+  }
+
+  .tgp-container .tgp-card {
+    min-height: 205px;
+    padding: 22px;
+  }
+}
+
+/* =====================================================
+   MOBILE LANDSCAPE / SMALL TABLETS
+   ===================================================== */
+
+@media (max-width: 650px) {
+  .tgp-container .tgp-header {
+    min-height: 175px;
+    padding: 24px 20px;
+    gap: 18px;
+  }
+
+  .tgp-container .tgp-logo-container {
+    width: 90px;
+    height: 90px;
+    border-radius: 11px;
+  }
+
+  .tgp-container .tgp-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+
+  .tgp-container .tgp-header h1 {
+    font-size: clamp(23px, 5vw, 30px);
+    letter-spacing: -.8px;
+  }
+
+  .tgp-container .tgp-header-text p {
+    font-size: 10px;
+  }
+
+  .tgp-container .tgp-main {
+    padding: 34px 20px 42px;
+  }
+
+  .tgp-container .tgp-section-title {
+    margin-bottom: 23px;
+  }
+
+  .tgp-container .tgp-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .tgp-container .tgp-card {
+    min-height: 190px;
+    padding: 22px;
+  }
+
+  .tgp-container .card-content h3 {
+    font-size: 19px;
+  }
+
+  .tgp-container .tgp-footer {
+    padding: 18px 20px;
+    font-size: 9px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+   ===================================================== */
+
+@media (max-width: 380px) {
+  .tgp-container .tgp-header {
+    min-height: 145px;
+    padding: 18px 14px;
+    gap: 13px;
+  }
+
+  .tgp-container .tgp-logo-container {
+    width: 72px;
+    height: 72px;
+  }
+
+  .tgp-container .tgp-header h1 {
+    font-size: 21px;
+  }
+
+  .tgp-container .tgp-eyebrow {
+    font-size: 7px;
+    letter-spacing: .8px;
+  }
+
+  .tgp-container .tgp-header-text p {
+    font-size: 9px;
+  }
+
+  .tgp-container .tgp-main {
+    padding: 27px 14px 35px;
+  }
+
+  .tgp-container .tgp-section-title {
+    align-items: flex-start;
+  }
+
+  .tgp-container .tgp-section-title h2 {
+    font-size: 20px;
+  }
+
+  .tgp-container .module-count strong {
+    font-size: 25px;
+  }
+
+  .tgp-container .tgp-card {
+    min-height: 180px;
+    padding: 19px;
+  }
+
+  .tgp-container .tgp-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .tgp-container *,
+  .tgp-container *::before,
+  .tgp-container *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

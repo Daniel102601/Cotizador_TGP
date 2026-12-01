@@ -1,28 +1,21 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import jsPDF from "jspdf"
-import html2pdf from "html2pdf.js"
 import html2canvas from "html2canvas"
-import "../cotizador.css"
+import "./cotizador.css"
 import CotizacionPDF from "./CotizacionPDF.jsx"
-import { supabase } from "../lib/supabase" // 👈 Importación de Supabase
+import { supabase } from "../lib/supabase"
+import logoTGP from "../assets/logo1.png"
 
 function Cotizador() {
-  // 🔹 Fecha automática (Formato YYYY-MM-DD local)
   const obtenerFechaLocal = () => {
     const offset = new Date().getTimezoneOffset()
-    const localDate = new Date(new Date().getTime() - (offset * 60 * 1000))
-    return localDate.toISOString().split('T')[0]
+    const localDate = new Date(Date.now() - offset * 60 * 1000)
+    return localDate.toISOString().split("T")[0]
   }
-  
+
   const [fecha, setFecha] = useState(obtenerFechaLocal())
-
-  // 🔹 Cotizaciones guardadas (Ahora vienen de la nube)
   const [cotizacionesGuardadas, setCotizacionesGuardadas] = useState([])
-
-  // 🔹 Número de cotización
   const [numeroCotizacion, setNumeroCotizacion] = useState("COT-1000")
-
-  // 🔹 Datos cliente
   const [cliente, setCliente] = useState({
     nombre: "",
     documento: "",
@@ -30,23 +23,29 @@ function Cotizador() {
     direccion: ""
   })
 
-  // 🔹 Condiciones comerciales
   const [garantia, setGarantia] = useState("")
   const [tiempoEntrega, setTiempoEntrega] = useState("")
   const [observaciones, setObservaciones] = useState("")
 
-  // 🔹 Opciones activables
   const [aplicarAdministracion, setAplicarAdministracion] = useState(true)
   const [aplicarImprevistos, setAplicarImprevistos] = useState(true)
   const [aplicarUtilidad, setAplicarUtilidad] = useState(true)
   const [aplicarIva, setAplicarIva] = useState(true)
 
-  // 🔹 Items
   const [items, setItems] = useState([
     { descripcion: "", cantidad: 1, valorUnitario: 0 }
   ])
 
-  // 🔹 Cargar cotizaciones desde Supabase al montar
+  const [estadoAutoguardado, setEstadoAutoguardado] = useState("Sin cambios")
+  const [cargandoInicial, setCargandoInicial] = useState(true)
+  const guardadoEnCurso = useRef(false)
+  const ultimaFirmaGuardada = useRef("")
+  const numeroActualRef = useRef(numeroCotizacion)
+
+  useEffect(() => {
+    numeroActualRef.current = numeroCotizacion
+  }, [numeroCotizacion])
+
   useEffect(() => {
     cargarCotizaciones()
   }, [])
@@ -59,218 +58,358 @@ function Cotizador() {
 
     if (error) {
       console.error("Error cargando cotizaciones:", error)
+      setEstadoAutoguardado("No se pudo cargar el historial")
+      setCargandoInicial(false)
       return
     }
 
+    const cotizacionesFormateadas = (data || [])
+      .map((cot) => cot.datos)
+      .filter(Boolean)
+
+    setCotizacionesGuardadas(cotizacionesFormateadas)
+
     if (data && data.length > 0) {
-      // Reconstruimos el array desde el JSON guardado
-      const cotizacionesFormateadas = data.map(cot => cot.datos)
-      setCotizacionesGuardadas(cotizacionesFormateadas)
-      
-      // Calcular el siguiente número basado en el último registro
-      const ultimoNumero = data[data.length - 1].numero.split("-")[1]
-      setNumeroCotizacion(`COT-${parseInt(ultimoNumero) + 1}`)
+      const numeros = data
+        .map((cot) => Number(String(cot.numero || "").split("-")[1]))
+        .filter(Number.isFinite)
+      const siguiente = Math.max(999, ...numeros) + 1
+      setNumeroCotizacion(`COT-${siguiente}`)
     } else {
-      setCotizacionesGuardadas([])
       setNumeroCotizacion("COT-1000")
     }
+
+    setCargandoInicial(false)
   }
 
-  // 🔹 Funciones de items
   const agregarItem = () => {
-    setItems([...items, { descripcion: "", cantidad: 1, valorUnitario: 0 }])
+    setItems((actuales) => [
+      ...actuales,
+      { descripcion: "", cantidad: 1, valorUnitario: 0 }
+    ])
   }
 
   const insertarItemAbajo = (index) => {
-    const nuevosItems = [...items]
-    nuevosItems.splice(index + 1, 0, { descripcion: "", cantidad: 1, valorUnitario: 0 })
-    setItems(nuevosItems)
+    setItems((actuales) => {
+      const nuevos = [...actuales]
+      nuevos.splice(index + 1, 0, {
+        descripcion: "",
+        cantidad: 1,
+        valorUnitario: 0
+      })
+      return nuevos
+    })
   }
 
   const eliminarItem = (index) => {
-    setItems(items.filter((_, i) => i !== index))
+    setItems((actuales) => {
+      if (actuales.length === 1) {
+        return [{ descripcion: "", cantidad: 1, valorUnitario: 0 }]
+      }
+      return actuales.filter((_, i) => i !== index)
+    })
   }
 
   const actualizarItem = (index, campo, valor) => {
-    const nuevosItems = [...items]
-    if (campo === "cantidad" || campo === "valorUnitario") {
-      valor = Number(valor)
-      if (valor < 0) valor = 0
-    }
-    nuevosItems[index][campo] = valor
-    setItems(nuevosItems)
+    setItems((actuales) =>
+      actuales.map((item, i) => {
+        if (i !== index) return item
+        if (campo === "cantidad" || campo === "valorUnitario") {
+          const numero = Math.max(0, Number(valor) || 0)
+          return { ...item, [campo]: numero }
+        }
+        return { ...item, [campo]: valor }
+      })
+    )
   }
 
-  const calcularTotalItem = (item) => item.cantidad * item.valorUnitario
-  const subtotal = items.reduce((acc, item) => acc + calcularTotalItem(item), 0)
+  const calcularTotalItem = (item) =>
+    (Number(item.cantidad) || 0) * (Number(item.valorUnitario) || 0)
 
-  // 🔹 Cálculos base
+  const subtotal = items.reduce(
+    (acc, item) => acc + calcularTotalItem(item),
+    0
+  )
+
   const administracionBase = subtotal * 0.05
   const imprevistosBase = subtotal * 0.04
   const utilidadBase = subtotal * 0.05
   const ivaBase = utilidadBase * 0.19
 
   const administracion = aplicarAdministracion ? administracionBase : 0
-  const imprevistos = aplicarAdministracion && aplicarImprevistos ? imprevistosBase : 0
+  const imprevistos =
+    aplicarAdministracion && aplicarImprevistos ? imprevistosBase : 0
   const utilidad = aplicarUtilidad ? utilidadBase : 0
   const iva = aplicarUtilidad && aplicarIva ? ivaBase : 0
 
-  const totalGeneral = subtotal + administracion + imprevistos + utilidad + iva
+  const totalGeneral =
+    subtotal + administracion + imprevistos + utilidad + iva
 
   const formatoMoneda = (valor) =>
-    valor.toLocaleString("es-CO", {
+    (Number(valor) || 0).toLocaleString("es-CO", {
       style: "currency",
       currency: "COP",
-      minimumFractionDigits: 0
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
     })
 
-  // 🔹 Guardar o actualizar cotización en Supabase
-  const guardarCotizacion = async () => {
-    const nuevaCotizacionJson = {
-      numero: numeroCotizacion, fecha, cliente, items, 
-      subtotal, totalGeneral, garantia, tiempoEntrega, observaciones
-    }
+  const construirDatosCotizacion = useCallback(() => ({
+    numero: numeroCotizacion,
+    fecha,
+    cliente,
+    items,
+    subtotal,
+    administracion,
+    imprevistos,
+    utilidad,
+    iva,
+    totalGeneral,
+    garantia,
+    tiempoEntrega,
+    observaciones,
+    aplicarAdministracion,
+    aplicarImprevistos,
+    aplicarUtilidad,
+    aplicarIva
+  }), [
+    numeroCotizacion,
+    fecha,
+    cliente,
+    items,
+    subtotal,
+    administracion,
+    imprevistos,
+    utilidad,
+    iva,
+    totalGeneral,
+    garantia,
+    tiempoEntrega,
+    observaciones,
+    aplicarAdministracion,
+    aplicarImprevistos,
+    aplicarUtilidad,
+    aplicarIva
+  ])
 
-    // 1. Revisar si la cotización ya existe (por número)
-    const { data: existe } = await supabase
-      .from("cotizaciones")
-      .select("id")
-      .eq("numero", numeroCotizacion)
-      .maybeSingle()
+  // Guarda o actualiza usando el número de cotización como identificador.
+  // En modo silencioso no muestra alertas ni vuelve a consultar el historial.
+  const guardarCotizacion = async (silencioso = false) => {
+    if (guardadoEnCurso.current) return false
 
-    let errorSupabase
+    const datosCotizacion = construirDatosCotizacion()
+    const firma = JSON.stringify(datosCotizacion)
 
-    if (existe) {
-      // 2. Si existe, la actualizamos
-      const { error } = await supabase
+    guardadoEnCurso.current = true
+    if (silencioso) setEstadoAutoguardado("Guardando...")
+
+    try {
+      const { data: existente, error: errorConsulta } = await supabase
         .from("cotizaciones")
-        .update({
-          cliente_nombre: cliente.nombre,
-          total: totalGeneral,
-          datos: nuevaCotizacionJson
-        })
+        .select("id")
         .eq("numero", numeroCotizacion)
-      errorSupabase = error
-    } else {
-      // 3. Si no existe, la insertamos como nueva
-      const { error } = await supabase
-        .from("cotizaciones")
-        .insert([{
-          numero: numeroCotizacion,
-          cliente_nombre: cliente.nombre,
-          total: totalGeneral,
-          datos: nuevaCotizacionJson
-        }])
-      errorSupabase = error
-    }
+        .maybeSingle()
 
-    if (errorSupabase) {
-      alert("Error al guardar en la nube: " + errorSupabase.message)
-    } else {
-      alert("Cotización guardada correctamente en la nube ☁️✅")
-      cargarCotizaciones() // Recargar la lista para actualizar la vista
-    }
-  }
+      if (errorConsulta) throw errorConsulta
 
-  const generarPDF = async () => {
-    const element = document.getElementById("area-pdf")
+      let resultado
 
-    const canvas = await html2canvas(element, {
-      scale: 3,
-      useCORS: true
-    })
+      if (existente) {
+        resultado = await supabase
+          .from("cotizaciones")
+          .update({
+            cliente_nombre: cliente.nombre,
+            total: totalGeneral,
+            datos: datosCotizacion
+          })
+          .eq("numero", numeroCotizacion)
+      } else {
+        resultado = await supabase
+          .from("cotizaciones")
+          .insert([{
+            numero: numeroCotizacion,
+            cliente_nombre: cliente.nombre,
+            total: totalGeneral,
+            datos: datosCotizacion
+          }])
+      }
 
-    const imgData = canvas.toDataURL("image/png")
+      if (resultado.error) throw resultado.error
 
-    const pdf = new jsPDF("p", "mm", "a4")
+      ultimaFirmaGuardada.current = firma
 
-    const pageWidth = 210
-    const pageHeight = 297
+      setCotizacionesGuardadas((actuales) => {
+        const indice = actuales.findIndex(
+          (cot) => cot.numero === numeroCotizacion
+        )
+        if (indice >= 0) {
+          const copia = [...actuales]
+          copia[indice] = datosCotizacion
+          return copia
+        }
+        return [...actuales, datosCotizacion]
+      })
 
-    const imgWidth = pageWidth
-    const imgHeight =
-      (canvas.height * imgWidth) /
-      canvas.width
-
-    let heightLeft = imgHeight
-    let position = 0
-
-    pdf.addImage(
-      imgData,
-      "PNG",
-      0,
-      position,
-      imgWidth,
-      imgHeight
-    )
-
-    heightLeft -= pageHeight
-
-    while (heightLeft > 0) {
-
-      position = -(imgHeight - heightLeft)
-
-      pdf.addPage()
-
-      pdf.addImage(
-        imgData,
-        "PNG",
-        0,
-        position,
-        imgWidth,
-        imgHeight
+      setEstadoAutoguardado(
+        silencioso ? "Guardado automáticamente" : "Guardado"
       )
 
-      heightLeft -= pageHeight
+      if (!silencioso) {
+        alert("Cotización guardada correctamente en Supabase.")
+      }
+
+      return true
+    } catch (error) {
+      console.error("Error guardando cotización:", error)
+      setEstadoAutoguardado("Error al guardar")
+      if (!silencioso) {
+        alert("Error al guardar en la nube: " + error.message)
+      }
+      return false
+    } finally {
+      guardadoEnCurso.current = false
     }
-
-    const nombreLimpio = cliente.nombre
-      ? cliente.nombre.replace(/\s+/g, "_")
-      : "Cliente"
-
-    pdf.save(
-      `${numeroCotizacion}_${nombreLimpio}.pdf`
-    )
   }
 
-  const enviarWhatsApp = async () => {
-    await generarPDF() // Esto descargará el PDF en el dispositivo del usuario
+  // Autoguardado: espera 1,5 segundos después del último cambio.
+  useEffect(() => {
+    if (cargandoInicial) return
 
-    if (!cliente.telefono) {
-      alert("El cliente no tiene número de teléfono")
+    const tieneContenido =
+      cliente.nombre.trim() !== "" ||
+      cliente.documento.trim() !== "" ||
+      cliente.telefono.trim() !== "" ||
+      cliente.direccion.trim() !== "" ||
+      items.some(
+        (item) =>
+          item.descripcion.trim() !== "" ||
+          Number(item.valorUnitario) > 0
+      ) ||
+      garantia.trim() !== "" ||
+      tiempoEntrega.trim() !== "" ||
+      observaciones.trim() !== ""
+
+    if (!tieneContenido) {
+      setEstadoAutoguardado("Sin cambios")
       return
     }
 
-    let numero = cliente.telefono.replace(/\D/g, "")
+    const firmaActual = JSON.stringify(construirDatosCotizacion())
+    if (firmaActual === ultimaFirmaGuardada.current) return
 
-    if (!numero.startsWith("57")) {
-      numero = "57" + numero
+    setEstadoAutoguardado("Cambios pendientes")
+
+    const temporizador = setTimeout(() => {
+      guardarCotizacion(true)
+    }, 1500)
+
+    return () => clearTimeout(temporizador)
+  }, [
+    cargandoInicial,
+    numeroCotizacion,
+    fecha,
+    cliente,
+    items,
+    garantia,
+    tiempoEntrega,
+    observaciones,
+    aplicarAdministracion,
+    aplicarImprevistos,
+    aplicarUtilidad,
+    aplicarIva
+  ])
+
+  const generarPDF = async () => {
+    const element = document.getElementById("area-pdf")
+    if (!element) return
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: "#ffffff"
+      })
+
+      const imgData = canvas.toDataURL("image/png")
+      const pdf = new jsPDF("p", "mm", "a4")
+      const pageWidth = 210
+      const pageHeight = 297
+      const imgHeight = (canvas.height * pageWidth) / canvas.width
+
+      let heightLeft = imgHeight
+      let position = 0
+
+      pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight)
+      heightLeft -= pageHeight
+
+      while (heightLeft > 0) {
+        position = -(imgHeight - heightLeft)
+        pdf.addPage()
+        pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight)
+        heightLeft -= pageHeight
+      }
+
+      const nombreLimpio = cliente.nombre
+        ? cliente.nombre.trim().replace(/\s+/g, "_")
+        : "Cliente"
+
+      pdf.save(`${numeroCotizacion}_${nombreLimpio}.pdf`)
+    } catch (error) {
+      console.error("Error generando PDF:", error)
+      alert("No fue posible generar el PDF.")
     }
+  }
+
+  const enviarWhatsApp = async () => {
+    if (!cliente.telefono) {
+      alert("El cliente no tiene número de teléfono.")
+      return
+    }
+
+    // Asegurar que la cotización esté guardada antes de compartirla.
+    const guardado = await guardarCotizacion(true)
+    if (!guardado) {
+      alert("No se pudo guardar la cotización. Verifica tu conexión e inténtalo nuevamente.")
+      return
+    }
+
+    await generarPDF()
+
+    let numero = cliente.telefono.replace(/\D/g, "")
+    if (!numero.startsWith("57")) numero = "57" + numero
 
     const mensaje = `Hola ${cliente.nombre}, te compartimos la cotización ${numeroCotizacion} de CONSTRUCCIONES TGP SAS. Quedamos atentos.`
     const url = `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensaje)}`
-
-    window.open(url, "_blank")
+    window.open(url, "_blank", "noopener,noreferrer")
   }
 
-  // 🔹 Cargar cotización para editar
   const cargarCotizacion = (cot) => {
     setNumeroCotizacion(cot.numero)
-    setFecha(cot.fecha)
-    setCliente(cot.cliente)
-    setItems(cot.items)
-    setGarantia(cot.garantia)
-    setTiempoEntrega(cot.tiempoEntrega)
-    setObservaciones(cot.observaciones)
-    setAplicarAdministracion(true)
-    setAplicarImprevistos(true)
-    setAplicarUtilidad(true)
-    setAplicarIva(true)
+    setFecha(cot.fecha || obtenerFechaLocal())
+    setCliente(cot.cliente || {
+      nombre: "",
+      documento: "",
+      telefono: "",
+      direccion: ""
+    })
+    setItems(cot.items?.length ? cot.items : [
+      { descripcion: "", cantidad: 1, valorUnitario: 0 }
+    ])
+    setGarantia(cot.garantia || "")
+    setTiempoEntrega(cot.tiempoEntrega || "")
+    setObservaciones(cot.observaciones || "")
+    setAplicarAdministracion(cot.aplicarAdministracion ?? true)
+    setAplicarImprevistos(cot.aplicarImprevistos ?? true)
+    setAplicarUtilidad(cot.aplicarUtilidad ?? true)
+    setAplicarIva(cot.aplicarIva ?? true)
+    ultimaFirmaGuardada.current = JSON.stringify(cot)
+    setEstadoAutoguardado("Cotización cargada")
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  // 🔹 Eliminar de la nube
   const eliminarCotizacion = async (numero) => {
-    const confirmar = window.confirm("¿Estás seguro de eliminar esta cotización en la nube?")
+    const confirmar = window.confirm(
+      "¿Estás seguro de eliminar esta cotización en la nube?"
+    )
     if (!confirmar) return
 
     const { error } = await supabase
@@ -280,13 +419,29 @@ function Cotizador() {
 
     if (error) {
       alert("Error al eliminar: " + error.message)
-    } else {
-      cargarCotizaciones() // Recargar la lista
+      return
     }
+
+    setCotizacionesGuardadas((actuales) =>
+      actuales.filter((cot) => cot.numero !== numero)
+    )
+
+    if (numeroActualRef.current === numero) {
+      ultimaFirmaGuardada.current = ""
+      setEstadoAutoguardado("Sin cambios")
+    }
+
+    await cargarCotizaciones()
   }
 
-  // 🔹 Nueva cotización (resetea campos y actualiza el número basándose en la nube)
   const nuevaCotizacion = () => {
+    const numeros = cotizacionesGuardadas
+      .map((cot) => Number(String(cot.numero || "").split("-")[1]))
+      .filter(Number.isFinite)
+    const siguiente = Math.max(999, ...numeros) + 1
+
+    setNumeroCotizacion(`COT-${siguiente}`)
+    setFecha(obtenerFechaLocal())
     setCliente({ nombre: "", documento: "", telefono: "", direccion: "" })
     setGarantia("")
     setTiempoEntrega("")
@@ -296,65 +451,359 @@ function Cotizador() {
     setAplicarImprevistos(true)
     setAplicarUtilidad(true)
     setAplicarIva(true)
-    setFecha(obtenerFechaLocal())
-
-    if (cotizacionesGuardadas.length > 0) {
-      const ultimoNumero = cotizacionesGuardadas[cotizacionesGuardadas.length - 1].numero.split("-")[1]
-      setNumeroCotizacion(`COT-${parseInt(ultimoNumero) + 1}`)
-    } else {
-      setNumeroCotizacion("COT-1000")
-    }
+    ultimaFirmaGuardada.current = ""
+    setEstadoAutoguardado("Sin cambios")
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   return (
     <div className="app-container">
-      <div style={{ padding: "30px", fontFamily: "Arial" }}>
-        
-        {/* 🔹 Historial */}
-        <hr />
-        <h3>Cotizaciones Guardadas</h3>
-        <ul>
-          {cotizacionesGuardadas.map((cot, index) => (
-            <li key={index} style={{ marginBottom: "10px" }}>
-              {cot.numero} - {cot.cliente.nombre} - {formatoMoneda(cot.totalGeneral)}
+      <div className="cotizador-shell">
 
-              <button
-                onClick={() => cargarCotizacion(cot)}
-                style={{ marginLeft: "10px" }}
-              >
-                Editar
-              </button>
+       <section className="cotizador-header">
+        <div className="cotizador-header-content">
+          <span className="cotizador-eyebrow">
+            CONSTRUCCIONES TGP S.A.S.
+          </span>
 
-              <button
-                onClick={() => eliminarCotizacion(cot.numero)}
-                style={{
-                  marginLeft: "10px",
-                  backgroundColor: "#d32f2f",
-                  color: "white",
-                  border: "none",
-                  padding: "5px 10px",
-                  borderRadius: "6px",
-                  cursor: "pointer"
-                }}
-              >
-                Eliminar
-              </button>
-            </li>
-          ))}
-        </ul>
+          <h1 className="titulo">Cotizador empresarial</h1>
 
-        <hr />
+          <p>Elaboración y administración de propuestas comerciales</p>
+        </div>
 
-        {/* Vista oculta para generar PDF */}
+        <div className="cotizador-logo-container">
+          <img
+            src={logoTGP}
+            alt="Logo CONSTRUCCIONES TGP S.A.S."
+            className="cotizador-logo"
+          />
+        </div>
+    </section>
+
+       <section>
+        <div className="cotizador-actions">
+
+          <button
+            type="button"
+            className="boton boton-secundario btn-volver-menu"
+            onClick={() => window.location.href = "/"}
+          >
+            ← Volver al menú
+          </button>
+
+          <button
+            type="button"
+            className="boton boton-secundario"
+            onClick={nuevaCotizacion}
+          >
+            + Nueva cotización
+          </button>
+
+          <button
+            type="button"
+            className="boton"
+            onClick={() => guardarCotizacion(false)}
+          >
+            Guardar cotización
+          </button>
+
+        </div>
+      </section>
+
+        <div className="estado-autoguardado" aria-live="polite">
+          <span className={
+            estadoAutoguardado === "Guardado automáticamente" || estadoAutoguardado === "Guardado"
+              ? "estado-ok"
+              : estadoAutoguardado === "Error al guardar" || estadoAutoguardado === "No se pudo cargar el historial"
+              ? "estado-error"
+              : "estado-pendiente"
+          }>●</span>
+          {estadoAutoguardado}
+        </div>
+
+        <section className="form-section">
+          <div className="section-heading">
+            <span className="section-index">01</span>
+            <div>
+              <h2>Datos del cliente</h2>
+              <p>Información de identificación y contacto</p>
+            </div>
+          </div>
+
+          <div className="cliente-grid">
+            <label className="field-group field-wide">
+              <span>Nombre / Razón social</span>
+              <input
+                type="text"
+                placeholder="Nombre del cliente o empresa"
+                value={cliente.nombre}
+                onChange={(e) => setCliente({ ...cliente, nombre: e.target.value })}
+              />
+            </label>
+            <label className="field-group">
+              <span>Documento / NIT</span>
+              <input
+                type="text"
+                placeholder="Número de identificación"
+                value={cliente.documento}
+                onChange={(e) => setCliente({ ...cliente, documento: e.target.value })}
+              />
+            </label>
+            <label className="field-group">
+              <span>Teléfono</span>
+              <input
+                type="text"
+                placeholder="Número de contacto"
+                value={cliente.telefono}
+                onChange={(e) => setCliente({ ...cliente, telefono: e.target.value })}
+              />
+            </label>
+            <label className="field-group field-full">
+              <span>Dirección</span>
+              <input
+                type="text"
+                placeholder="Dirección del cliente o lugar de ejecución"
+                value={cliente.direccion}
+                onChange={(e) => setCliente({ ...cliente, direccion: e.target.value })}
+              />
+            </label>
+          </div>
+        </section>
+
+        <section className="form-section">
+          <div className="section-heading">
+            <span className="section-index">02</span>
+            <div>
+              <h2>Detalle de la cotización</h2>
+              <p>Servicios, actividades, materiales y valores</p>
+            </div>
+          </div>
+
+          <div className="table-responsive">
+            <table className="tabla-cotizacion">
+              <thead>
+                <tr>
+                  <th>Ítem</th>
+                  <th>Descripción</th>
+                  <th>Cantidad</th>
+                  <th>Valor unitario</th>
+                  <th>Valor total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item, index) => (
+                  <tr key={index}>
+                    <td className="item-number">{String(index + 1).padStart(2, "0")}</td>
+                    <td className="descripcion-cell">
+                      <input
+                        type="text"
+                        placeholder="Describe el servicio, material o actividad"
+                        value={item.descripcion}
+                        onChange={(e) => actualizarItem(index, "descripcion", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="input-cantidad"
+                        type="number"
+                        min="0"
+                        value={item.cantidad}
+                        onChange={(e) => actualizarItem(index, "cantidad", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="input-valor"
+                        type="number"
+                        min="0"
+                        value={item.valorUnitario}
+                        onChange={(e) => actualizarItem(index, "valorUnitario", e.target.value)}
+                      />
+                    </td>
+                    <td className="valor-total-cell">
+                      {formatoMoneda(calcularTotalItem(item))}
+                    </td>
+                    <td>
+                      <div className="acciones-item">
+                        <button
+                          type="button"
+                          className="accion-add"
+                          title="Insertar ítem debajo"
+                          onClick={() => insertarItemAbajo(index)}
+                        >+</button>
+                        <button
+                          type="button"
+                          className="accion-delete"
+                          title="Eliminar ítem"
+                          onClick={() => eliminarItem(index)}
+                        >×</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <button type="button" className="boton-agregar-item" onClick={agregarItem}>
+            + Agregar ítem al final
+          </button>
+        </section>
+
+        <section className="form-section costos-section">
+          <div className="section-heading">
+            <span className="section-index">03</span>
+            <div>
+              <h2>Costos y resumen económico</h2>
+              <p>Configuración de porcentajes y consolidado de la propuesta</p>
+            </div>
+          </div>
+
+          <div className="costos-layout">
+            <div className="costos-opciones">
+              <h3>Conceptos aplicables</h3>
+              <label className={`toggle ${aplicarAdministracion ? "activo" : ""}`}>
+                <input type="checkbox" checked={aplicarAdministracion} onChange={() => setAplicarAdministracion(!aplicarAdministracion)} />
+                <span>Administración</span><strong>5%</strong>
+              </label>
+              <label className={`toggle ${aplicarImprevistos ? "activo" : ""}`}>
+                <input type="checkbox" checked={aplicarImprevistos} onChange={() => setAplicarImprevistos(!aplicarImprevistos)} />
+                <span>Imprevistos</span><strong>4%</strong>
+              </label>
+              <label className={`toggle ${aplicarUtilidad ? "activo" : ""}`}>
+                <input type="checkbox" checked={aplicarUtilidad} onChange={() => setAplicarUtilidad(!aplicarUtilidad)} />
+                <span>Utilidad</span><strong>5%</strong>
+              </label>
+              <label className={`toggle ${aplicarIva ? "activo" : ""}`}>
+                <input type="checkbox" checked={aplicarIva} onChange={() => setAplicarIva(!aplicarIva)} />
+                <span>IVA sobre utilidad</span><strong>19%</strong>
+              </label>
+              <p className="nota-costos">Los porcentajes se calculan sobre las bases configuradas en el cotizador.</p>
+            </div>
+
+            <div className="resumen">
+              <div className="resumen-linea">
+                <span>Subtotal</span><strong>{formatoMoneda(subtotal)}</strong>
+              </div>
+              {aplicarAdministracion && (
+                <div className="resumen-linea">
+                  <span>Administración (5%)</span><strong>{formatoMoneda(administracion)}</strong>
+                </div>
+              )}
+              {aplicarAdministracion && aplicarImprevistos && (
+                <div className="resumen-linea">
+                  <span>Imprevistos (4%)</span><strong>{formatoMoneda(imprevistos)}</strong>
+                </div>
+              )}
+              {aplicarUtilidad && (
+                <div className="resumen-linea">
+                  <span>Utilidad (5%)</span><strong>{formatoMoneda(utilidad)}</strong>
+                </div>
+              )}
+              {aplicarUtilidad && aplicarIva && (
+                <div className="resumen-linea">
+                  <span>IVA sobre utilidad (19%)</span><strong>{formatoMoneda(iva)}</strong>
+                </div>
+              )}
+              <div className="resumen-total">
+                <span>TOTAL GENERAL</span>
+                <strong>{formatoMoneda(totalGeneral)}</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="form-section">
+          <div className="section-heading">
+            <span className="section-index">04</span>
+            <div>
+              <h2>Condiciones comerciales</h2>
+              <p>Información complementaria de la propuesta</p>
+            </div>
+          </div>
+
+          <div className="condiciones-fijas">
+            <div><strong>VALIDEZ</strong><span>5–6 días hábiles</span></div>
+            <div><strong>MEDIO DE PAGO</strong><span>Efectivo o cuenta de ahorros 108 0000 7115 – Bancolombia</span></div>
+          </div>
+
+          <div className="condiciones-grid">
+            <label className="field-group">
+              <span>Garantía</span>
+              <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows="3" placeholder="Especifica las condiciones de garantía" />
+            </label>
+            <label className="field-group">
+              <span>Tiempo de entrega</span>
+              <textarea value={tiempoEntrega} onChange={(e) => setTiempoEntrega(e.target.value)} rows="3" placeholder="Indica el tiempo estimado de ejecución o entrega" />
+            </label>
+            <label className="field-group field-full">
+              <span>Observaciones</span>
+              <textarea value={observaciones} onChange={(e) => setObservaciones(e.target.value)} rows="4" placeholder="Agrega aclaraciones o información adicional" />
+            </label>
+          </div>
+        </section>
+
+        <section className="acciones-finales">
+          <div>
+            <h2>Finalizar cotización</h2>
+            <p>Descarga el documento o compártelo con tu cliente.</p>
+          </div>
+          <div className="acciones-finales-botones">
+            <button type="button" className="boton boton-secundario" onClick={generarPDF}>
+              Descargar PDF
+            </button>
+            <button type="button" className="boton" onClick={enviarWhatsApp}>
+              Enviar por WhatsApp
+            </button>
+          </div>
+        </section>
+
+        <section className="historial-section">
+          <div className="section-heading">
+            <span className="section-index">05</span>
+            <div>
+              <h2>Historial de cotizaciones</h2>
+              <p>Consulta, edita o elimina cotizaciones guardadas en Supabase</p>
+            </div>
+          </div>
+
+          {cotizacionesGuardadas.length === 0 ? (
+            <p className="historial-vacio">Todavía no hay cotizaciones guardadas.</p>
+          ) : (
+            <div className="historial-lista">
+              {cotizacionesGuardadas.map((cot, index) => (
+                <div className="historial-item" key={`${cot.numero}-${index}`}>
+                  <div className="historial-datos">
+                    <strong>{cot.numero}</strong>
+                    <span>{cot.cliente?.nombre || "Cliente sin nombre"}</span>
+                    <b>{formatoMoneda(cot.totalGeneral)}</b>
+                  </div>
+                  <div className="historial-acciones">
+                    <button type="button" onClick={() => cargarCotizacion(cot)}>Editar</button>
+                    <button type="button" className="historial-eliminar" onClick={() => eliminarCotizacion(cot.numero)}>Eliminar</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <footer className="cotizador-footer">
+          CONSTRUCCIONES TGP S.A.S. · SISTEMA ADMINISTRATIVO
+        </footer>
+
+        {/* Vista utilizada exclusivamente para generar el PDF */}
         <div
           id="area-pdf"
           style={{
-            position: "absolute",
-            left: "-9999px",
+            position: "fixed",
+            left: "-10000px",
             top: 0,
             width: "800px",
             backgroundColor: "#ffffff",
-            padding: "20px"
+            padding: "20px",
+            zIndex: -1
           }}
         >
           <CotizacionPDF
@@ -374,256 +823,6 @@ function Cotizador() {
             formatoMoneda={formatoMoneda}
           />
         </div>
-
-        {/* 🔹 Encabezado */}
-        <h1 className="titulo">
-          COTIZACIÓN - CONSTRUCCIONES TGP SAS
-        </h1>
-        <button className="boton" onClick={nuevaCotizacion}>
-          Nueva Cotización
-        </button>
-
-        <button className="boton boton-secundario" onClick={guardarCotizacion} style={{ marginLeft: "10px" }}>
-          Guardar Cotización
-        </button>
-
-        <div style={{ marginBottom: "20px", marginTop: "20px" }}>
-          <label><strong>N° Cotización:</strong></label>
-          <input
-            type="text"
-            value={numeroCotizacion}
-            readOnly
-            style={{ marginLeft: "10px", marginRight: "20px" }}
-          />
-          <label><strong>Fecha:</strong></label>
-          <input
-            type="date"
-            value={fecha}
-            readOnly
-            style={{ marginLeft: "10px" }}
-          />
-        </div>
-
-        {/* 🔹 Cliente */}
-        <h3>Datos del Cliente</h3>
-        <input
-          type="text"
-          placeholder="Nombre / Razón Social"
-          value={cliente.nombre}
-          onChange={(e) => setCliente({ ...cliente, nombre: e.target.value })}
-          style={{ width: "100%", marginBottom: "10px" }}
-        />
-        <input
-          type="text"
-          placeholder="Documento / NIT"
-          value={cliente.documento}
-          onChange={(e) => setCliente({ ...cliente, documento: e.target.value })}
-          style={{ width: "100%", marginBottom: "10px" }}
-        />
-        <input
-          type="text"
-          placeholder="Teléfono"
-          value={cliente.telefono}
-          onChange={(e) => setCliente({ ...cliente, telefono: e.target.value })}
-          style={{ width: "100%", marginBottom: "10px" }}
-        />
-        <input
-          type="text"
-          placeholder="Dirección"
-          value={cliente.direccion}
-          onChange={(e) => setCliente({ ...cliente, direccion: e.target.value })}
-          style={{ width: "100%", marginBottom: "20px" }}
-        />
-
-        {/* 🔹 Tabla de items */}
-        <table border="1" cellPadding="8" style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr>
-              <th>ITEM</th>
-              <th>Descripción</th>
-              <th>Cant</th>
-              <th>V. Unit</th>
-              <th>V. Total</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item, index) => (
-              <tr key={index}>
-                <td style={{ textAlign: "center" }}>{index + 1}</td>
-                  <td style={{ minWidth: "350px" }}>
-                  <input
-                    style={{
-                      width: "100%",
-                      padding: "10px",
-                      fontSize: "15px"
-                    }}
-                    value={item.descripcion}
-                    onChange={(e) =>
-                      actualizarItem(
-                        index,
-                        "descripcion",
-                        e.target.value
-                      )
-                    }
-                  />
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    style={{ width: "60px" }}
-                    value={item.cantidad}
-                    onChange={(e) => actualizarItem(index, "cantidad", e.target.value)}
-                  />
-                </td>
-               <td style={{ minWidth: "140px" }}>
-                <input
-                  type="number"
-                  value={item.valorUnitario}
-                  onChange={(e) =>
-                    actualizarItem(index, "valorUnitario", e.target.value)
-                  }
-                  style={{
-                    width: "140px",
-                    minWidth: "140px",
-                    padding: "8px",
-                    fontSize: "16px",
-                    textAlign: "right"
-                  }}
-                />
-              </td>
-                <td
-                    style={{
-                      minWidth: "180px",
-                      textAlign: "right",
-                      whiteSpace: "nowrap",
-                      fontWeight: "700",
-                      fontSize: "15px"
-                    }}
-                  >
-                    {formatoMoneda(calcularTotalItem(item))}
-                  </td>
-                  <td
-                    style={{
-                      minWidth: "130px",
-                      whiteSpace: "nowrap",
-                      textAlign: "center"
-                    }}
-                  >
-                  <td
-                    style={{
-                      minWidth: "100px",
-                      textAlign: "center"
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        gap: "5px"
-                      }}
-                    >
-                      <button>➕</button>
-                      <button>🗑️</button>
-                    </div>
-                  </td>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <br />
-        <button className="boton-item" onClick={agregarItem}>Agregar Ítem al Final</button>
-
-        <hr />
-
-        <div className="resumen">
-          {/* 🔹 Totales y opciones */}
-          <h3>Subtotal: {formatoMoneda(subtotal)}</h3>
-          {aplicarAdministracion && (
-            <h4>Administración (5%): {formatoMoneda(administracion)}</h4>
-          )}
-
-          {aplicarAdministracion && aplicarImprevistos && (
-            <h4>Imprevistos (4%): {formatoMoneda(imprevistos)}</h4>
-          )}
-
-          {aplicarUtilidad && (
-            <h4>Utilidad (5%): {formatoMoneda(utilidad)}</h4>
-          )}
-
-          {aplicarUtilidad && aplicarIva && (
-           <h4>IVA sobre utilidad (19%): {formatoMoneda(iva)}</h4>
-          )}
-        </div>
-
-        <h2 className="total">
-          Total General: {formatoMoneda(totalGeneral)}
-        </h2>
-
-        <div className="opciones-movil" style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "20px" }}>
-          <label className={`toggle ${aplicarAdministracion ? "activo" : ""}`}>
-            <input
-              type="checkbox"
-              checked={aplicarAdministracion}
-              onChange={() => setAplicarAdministracion(!aplicarAdministracion)}
-            />
-            Administración 5%
-          </label>
-
-          <label className={`toggle ${aplicarImprevistos ? "activo" : ""}`}>
-            <input
-              type="checkbox"
-              checked={aplicarImprevistos}
-              onChange={() => setAplicarImprevistos(!aplicarImprevistos)}
-            />
-            Imprevistos 4%
-          </label>
-
-          <label className={`toggle ${aplicarUtilidad ? "activo" : ""}`}>
-            <input
-              type="checkbox"
-              checked={aplicarUtilidad}
-              onChange={() => setAplicarUtilidad(!aplicarUtilidad)}
-            />
-            Utilidad 5%
-          </label>
-
-          <label className={`toggle ${aplicarIva ? "activo" : ""}`}>
-            <input
-              type="checkbox"
-              checked={aplicarIva}
-              onChange={() => setAplicarIva(!aplicarIva)}
-            />
-            IVA 19%
-          </label>
-        </div>
-
-        <hr/>
-
-        {/* 🔹 Condiciones */}
-        <h3>Condiciones Comerciales</h3>
-        <p><strong>VALIDEZ:</strong> 5-6 días hábiles</p>
-        <p><strong>PAGO:</strong> Efectivo o cuenta de ahorros 108 0000 7115 - Bancolombia</p>
-        
-        <label><strong>GARANTÍA:</strong></label>
-        <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows="2" style={{ width: "100%", marginBottom: "10px" }} />
-        
-        <label><strong>TIEMPO DE ENTREGA:</strong></label>
-        <textarea value={tiempoEntrega} onChange={(e) => setTiempoEntrega(e.target.value)} rows="2" style={{ width: "100%", marginBottom: "10px" }} />
-        
-        <label><strong>OBSERVACIONES:</strong></label>
-        <textarea value={observaciones} onChange={(e) => setObservaciones(e.target.value)} rows="3" style={{ width: "100%", marginBottom: "20px" }} />
-
-        <button type="button" className="boton-item" onClick={generarPDF} style={{ marginRight: "10px" }}>
-          Descargar PDF
-        </button>
-
-        <button className="boton-item" onClick={enviarWhatsApp}>
-           Enviar por WhatsApp
-        </button>
-
       </div>
     </div>
   )

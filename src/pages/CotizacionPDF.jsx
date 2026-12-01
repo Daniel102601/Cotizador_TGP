@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react"
 
 function CotizacionPDF({
   numeroCotizacion,
@@ -16,208 +16,243 @@ function CotizacionPDF({
   observaciones,
   formatoMoneda
 }) {
+  const mostrar = (valor) =>
+    valor === null || valor === undefined || String(valor).trim() === ""
+      ? "—"
+      : String(valor)
+
   return (
-    <div
-      style={{
-        width: "100%", 
-        maxWidth: "794px", // Ancho exacto de A4 para evitar recortes
-        margin: "0 auto",
-        backgroundColor: "#ffffff",
-        padding: "40px",
-        color: "#000000", // Negro del logo
-        fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
-        boxSizing: "border-box",
-        lineHeight: "1.5",
-        fontSize: "12px"
-      }}
-    >
-      {/* ENCABEZADO PRINCIPAL */}
-      <div style={{ display: "table", width: "100%", borderBottom: "4px solid #FFCC00", paddingBottom: "20px", marginBottom: "25px", boxSizing: "border-box" }}>
-        
-        {/* Info de la Empresa y Logo */}
-        <div style={{ display: "table-cell", width: "65%", verticalAlign: "middle" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
-            {/* Reemplaza la ruta del src con la ruta real de tu logo */}
-            <img 
-              src="/public/logo192.png" 
-              alt="TGP Construcciones Logo" 
-              style={{ width: "80px", height: "auto" }} 
-            />
-            <div>
-              <h1 style={{ margin: 0, fontSize: "24px", fontWeight: "900", color: "#000000", letterSpacing: "-0.5px" }}>
-                CONSTRUCCIONES TGP SAS
-              </h1>
-              <p style={{ margin: "2px 0 8px 0", color: "#FFCC00", fontWeight: "bold", textTransform: "uppercase", fontSize: "10px", letterSpacing: "1px" }}>
-                Soluciones Integrales en Construcción e Infraestructura
-              </p>
-              <div style={{ color: "#333333", fontSize: "10px", lineHeight: "1.4" }}>
-                <p style={{ margin: 0 }}><strong>NIT:</strong> 901.790.921</p>
-                <p style={{ margin: 0 }}><strong>Teléfono:</strong> +57 350 859 8273 | +57 301 6872575</p>
-                <p style={{ margin: 0 }}><strong>Email:</strong> construccionestgp@gmail.com</p>
-              </div>
+    <div id="pdf-cotizacion" style={s.page}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap');
+        #pdf-cotizacion, #pdf-cotizacion * {
+          box-sizing: border-box;
+          font-family: 'Open Sans', Arial, sans-serif;
+        }
+        #pdf-cotizacion {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #pdf-cotizacion .item-row:nth-child(even) { background: #F5F5F2; }
+        #pdf-cotizacion .item-row { break-inside: avoid; page-break-inside: avoid; }
+        #pdf-cotizacion .description { white-space: pre-line; overflow-wrap: anywhere; }
+      `}</style>
+
+      {/* Cabecera de papelería: composición editorial, sin tarjetas decorativas */}
+      <header style={s.header}>
+        <div style={s.headerLeft}>
+          <img src="/logo192.png" alt="CONSTRUCCIONES TGP S.A.S." style={s.logo} />
+          <div style={s.companyBlock}>
+            <div style={s.companyName}>CONSTRUCCIONES TGP <span style={s.companySuffix}>S.A.S.</span></div>
+            <div style={s.companyDescriptor}>CONSTRUCCIÓN · REMODELACIÓN · MANTENIMIENTO</div>
+            <div style={s.companyData}>
+              <span>NIT 901.790.921</span>
+              <span>+57 350 859 8273 · +57 301 687 2575</span>
+              <span>construccionestgp@gmail.com</span>
             </div>
           </div>
         </div>
 
-        {/* Info del Documento */}
-        <div style={{ display: "table-cell", width: "35%", textAlign: "right", verticalAlign: "top" }}>
-          <h2 style={{ margin: 0, fontSize: "26px", fontWeight: "900", color: "#000000", letterSpacing: "1px" }}>
-            COTIZACIÓN
-          </h2>
-          <div style={{ display: "inline-block", marginTop: "10px", textAlign: "left", border: "1px solid #e0e0e0", borderRadius: "6px", overflow: "hidden" }}>
-            <div style={{ backgroundColor: "#000000", color: "#FFCC00", padding: "6px 20px", fontWeight: "bold", fontSize: "14px", textAlign: "center" }}>
-              {numeroCotizacion}
-            </div>
-            <div style={{ padding: "6px 20px", backgroundColor: "#f9f9f9", fontSize: "11px", color: "#000000" }}>
-              <strong>Fecha:</strong> {fecha}
-            </div>
+        <div style={s.headerRight}>
+          <div style={s.documentEyebrow}>DOCUMENTO COMERCIAL</div>
+          <div style={s.documentTitle}>Cotización</div>
+          <div style={s.documentNumber}>{mostrar(numeroCotizacion)}</div>
+          <div style={s.documentDate}>Fecha de emisión: {mostrar(fecha)}</div>
+        </div>
+      </header>
+
+      <div style={s.yellowRule} />
+
+      {/* Identificación del destinatario */}
+      <section style={s.clientSection}>
+        <div style={s.kicker}>PROPUESTA DIRIGIDA A</div>
+        <div style={s.clientName}>{mostrar(cliente?.nombre)}</div>
+        <div style={s.clientGrid}>
+          <div style={s.clientCell}>
+            <span style={s.fieldLabel}>NIT / CÉDULA</span>
+            <span style={s.fieldValue}>{mostrar(cliente?.documento)}</span>
+          </div>
+          <div style={s.clientCell}>
+            <span style={s.fieldLabel}>TELÉFONO</span>
+            <span style={s.fieldValue}>{mostrar(cliente?.telefono)}</span>
+          </div>
+          <div style={{...s.clientCell, gridColumn: "1 / -1"}}>
+            <span style={s.fieldLabel}>DIRECCIÓN / LUGAR DE EJECUCIÓN</span>
+            <span style={s.fieldValue}>{mostrar(cliente?.direccion)}</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* INFORMACIÓN DEL CLIENTE */}
-      <div style={{ backgroundColor: "#f9f9f9", border: "1px solid #e0e0e0", borderRadius: "6px", padding: "15px", marginBottom: "25px", boxSizing: "border-box" }}>
-        <h3 style={{ margin: "0 0 10px 0", fontSize: "12px", color: "#000000", fontWeight: "bold", borderBottom: "1px solid #cccccc", paddingBottom: "5px" }}>
-          DATOS DEL CLIENTE / PROYECTO
-        </h3>
-        
-        <div style={{ display: "table", width: "100%", tableLayout: "fixed" }}>
-          <div style={{ display: "table-cell", width: "50%", paddingRight: "10px", lineHeight: "1.6" }}>
-            <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: "#666666" }}>Cliente:</span> <strong>{cliente?.nombre}</strong></div>
-            <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: "#666666" }}>NIT/CC:</span> <span>{cliente?.documento}</span></div>
-          </div>
-          <div style={{ display: "table-cell", width: "50%", paddingLeft: "10px", lineHeight: "1.6" }}>
-            <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: "#666666" }}>Teléfono:</span> <span>{cliente?.telefono}</span></div>
-            <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: "#666666" }}>Dirección/Obra:</span> <span>{cliente?.direccion}</span></div>
-          </div>
+      {/* Partidas presupuestales */}
+      <section style={s.itemsSection}>
+        <div style={s.sectionHeading}>
+          <span style={s.sectionNumber}>01</span>
+          <span style={s.sectionTitle}>DESCRIPCIÓN DE ACTIVIDADES Y PRESUPUESTO</span>
+          <span style={s.sectionLine} />
         </div>
-      </div>
 
-      {/* TABLA DE PRESUPUESTO */}
-      <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "25px", tableLayout: "fixed", boxSizing: "border-box" }}>
-        <thead>
-          <tr>
-            <th style={{ ...thStyle, width: "6%", textAlign: "center" }}>#</th>
-            <th style={{ ...thStyle, width: "46%", textAlign: "left" }}>Descripción de Actividades</th>
-            <th style={{ ...thStyle, width: "10%", textAlign: "center" }}>Cant.</th>
-            <th style={{ ...thStyle, width: "19%", textAlign: "right" }}>Val. Unitario</th>
-            <th style={{ ...thStyle, width: "19%", textAlign: "right" }}>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item, index) => (
-            <tr key={index} style={{ backgroundColor: index % 2 === 0 ? "#ffffff" : "#f9f9f9" }}>
-              <td style={{ ...tdStyle, textAlign: "center", color: "#666666" }}>{index + 1}</td>
-              <td style={{ ...tdStyle, fontWeight: "500" }}>{item.descripcion}</td>
-              <td style={{ ...tdStyle, textAlign: "center" }}>{item.cantidad}</td>
-              <td style={{ ...tdStyle, textAlign: "right" }}>{formatoMoneda(item.valorUnitario)}</td>
-              <td style={{ ...tdStyle, textAlign: "right", fontWeight: "bold", color: "#000000" }}>
-                {formatoMoneda(item.cantidad * item.valorUnitario)}
-              </td>
+        <table style={s.table}>
+          <thead>
+            <tr>
+              <th style={{...s.th, width: "6%", textAlign: "center"}}>ÍTEM</th>
+              <th style={{...s.th, width: "44%", textAlign: "left"}}>DESCRIPCIÓN / ESPECIFICACIÓN</th>
+              <th style={{...s.th, width: "10%", textAlign: "center"}}>CANT.</th>
+              <th style={{...s.th, width: "20%", textAlign: "right"}}>VALOR UNITARIO</th>
+              <th style={{...s.th, width: "20%", textAlign: "right"}}>VALOR TOTAL</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((item, index) => (
+              <tr className="item-row" key={item.id ?? index}>
+                <td style={{...s.td, textAlign: "center", color: "#7D8388"}}>{index + 1}</td>
+                <td style={{...s.td, color: "#25282B", fontWeight: 600}}>
+                  <div className="description">{mostrar(item.descripcion)}</div>
+                </td>
+                <td style={{...s.td, textAlign: "center", whiteSpace: "nowrap"}}>{mostrar(item.cantidad)}</td>
+                <td style={{...s.td, textAlign: "right", whiteSpace: "nowrap"}}>{formatoMoneda(item.valorUnitario)}</td>
+                <td style={{...s.td, textAlign: "right", whiteSpace: "nowrap", fontWeight: 700, color: "#202326"}}>
+                  {formatoMoneda(Number(item.cantidad || 0) * Number(item.valorUnitario || 0))}
+                </td>
+              </tr>
+            ))}
+            {items.length === 0 && (
+              <tr><td colSpan="5" style={{...s.td, textAlign: "center"}}>No hay actividades registradas.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </section>
 
-      {/* BLOQUE DE LIQUIDACIÓN / RESUMEN AIU */}
-      <div style={{ display: "table", width: "100%", marginTop: "15px", boxSizing: "border-box" }}>
-        {/* Espacio izquierdo libre */}
-        <div style={{ display: "table-cell", width: "45%" }}></div>
-        
-        {/* Cuadro de Totales */}
-        <div style={{ display: "table-cell", width: "55%", verticalAlign: "top" }}>
-          <div style={{ border: "1px solid #e0e0e0", borderRadius: "6px", overflow: "hidden" }}>
-            <ResumenFila label="Costo Directo (Subtotal)" valor={formatoMoneda(subtotal)} />
-            <ResumenFila label="Administración" valor={formatoMoneda(administracion)} />
-            <ResumenFila label="Imprevistos" valor={formatoMoneda(imprevistos)} />
-            <ResumenFila label="Utilidad" valor={formatoMoneda(utilidad)} />
-            <ResumenFila label="IVA sobre Utilidad" valor={formatoMoneda(iva)} />
-            
-            <div
-              style={{
-                backgroundColor: "#000000",
-                color: "#ffffff",
-                padding: "12px 15px",
-                fontWeight: "bold",
-                fontSize: "16px",
-                display: "table",
-                width: "100%",
-                boxSizing: "border-box"
-              }}
-            >
-              <div style={{ display: "table-cell", textAlign: "left" }}>TOTAL GENERAL</div>
-              <div style={{ display: "table-cell", textAlign: "right", color: "#FFCC00" }}>
-                {formatoMoneda(totalGeneral)}
-              </div>
-            </div>
+      {/* Liquidación de costos */}
+      <section style={s.costSection}>
+        <div style={s.costIntro}>
+          <div style={s.sectionHeading}>
+            <span style={s.sectionNumber}>02</span>
+            <span style={s.sectionTitle}>RESUMEN ECONÓMICO</span>
           </div>
         </div>
-      </div>
 
-      {/* CONDICIONES COMERCIALES */}
-      <div style={{ marginTop: "30px", backgroundColor: "#f9f9f9", borderRadius: "6px", padding: "15px", border: "1px solid #e0e0e0", boxSizing: "border-box" }}>
-        <h4 style={{ margin: "0 0 8px 0", fontSize: "11px", color: "#000000", fontWeight: "bold" }}>
-          CONDICIONES TÉCNICAS Y COMERCIALES
-        </h4>
-        <div style={{ fontSize: "10px", color: "#333333", lineHeight: "1.5" }}>
-          <div style={{ marginBottom: "3px" }}>• <strong>Validez de la oferta:</strong> 15 días calendario a partir de la fecha.</div>
-          <div style={{ marginBottom: "3px" }}>• <strong>Garantía de obra:</strong> {garantia || "12 meses en estabilidad de obra civil."}</div>
-          <div style={{ marginBottom: "3px" }}>• <strong>Tiempo de ejecución:</strong> {tiempoEntrega || "A convenir según acta de inicio."}</div>
-          
-          {observaciones && (
-            <div style={{ marginTop: "10px" }}>
-              <strong>Notas adicionales:</strong>
-              <div style={{ whiteSpace: "pre-line", marginTop: "4px", padding: "8px", backgroundColor: "#ffffff", borderRadius: "4px", border: "1px solid #e0e0e0", color: "#666666" }}>
-                {observaciones}
-              </div>
+        <div style={s.costTable}>
+          <div style={s.costRow}><span>Costo directo (subtotal)</span><strong>{formatoMoneda(subtotal)}</strong></div>
+          <div style={s.costRow}><span>Administración</span><strong>{formatoMoneda(administracion)}</strong></div>
+          <div style={s.costRow}><span>Imprevistos</span><strong>{formatoMoneda(imprevistos)}</strong></div>
+          <div style={s.costRow}><span>Utilidad</span><strong>{formatoMoneda(utilidad)}</strong></div>
+          <div style={{...s.costRow, borderBottom: "none"}}><span>IVA sobre utilidad</span><strong>{formatoMoneda(iva)}</strong></div>
+          <div style={s.grandTotal}>
+            <div>
+              <div style={s.grandTotalLabel}>VALOR TOTAL DE LA PROPUESTA</div>
+              <div style={s.currencyNote}>Valores expresados en pesos colombianos (COP)</div>
             </div>
-          )}
+            <div style={s.grandTotalValue}>{formatoMoneda(totalGeneral)}</div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* PIE DE PÁGINA */}
-      <div style={{ marginTop: "20px", textAlign: "center", borderTop: "2px solid #FFCC00", paddingTop: "12px", color: "#666666", fontSize: "10px" }}>
-        Construimos confianza, calidad y futuro.
-      </div>
+      {/* Condiciones comerciales existentes */}
+      <section style={s.conditionsSection}>
+        <div style={s.sectionHeading}>
+          <span style={s.sectionNumber}>03</span>
+          <span style={s.sectionTitle}>CONDICIONES TÉCNICAS Y COMERCIALES</span>
+          <span style={s.sectionLine} />
+        </div>
+
+        <div style={s.conditionTable}>
+          <div style={s.conditionRow}>
+            <span style={s.conditionLabel}>VALIDEZ DE LA OFERTA</span>
+            <span style={s.conditionValue}>15 días calendario a partir de la fecha.</span>
+          </div>
+          <div style={s.conditionRow}>
+            <span style={s.conditionLabel}>GARANTÍA</span>
+            <span style={s.conditionValue}>{mostrar(garantia || "12 meses en estabilidad de obra civil.")}</span>
+          </div>
+          <div style={s.conditionRow}>
+            <span style={s.conditionLabel}>TIEMPO DE EJECUCIÓN</span>
+            <span style={s.conditionValue}>{mostrar(tiempoEntrega || "A convenir según acta de inicio.")}</span>
+          </div>
+        </div>
+
+        {observaciones && (
+          <div style={s.observations}>
+            <div style={s.conditionLabel}>OBSERVACIONES ADICIONALES</div>
+            <div style={s.observationsText}>{observaciones}</div>
+          </div>
+        )}
+      </section>
+
+      <footer style={s.footer}>
+        <div style={s.footerRule} />
+        
+        <div style={s.footerCompany}>CONSTRUCCIONES TGP S.A.S. · DE LA IDEA A LA OBRA</div>
+      </footer>
     </div>
-  );
+  )
 }
 
-/* ESTILOS AUXILIARES */
+const s = {
+  page: {
+    width: "794px",
+    minHeight: "1123px",
+    margin: "0 auto",
+    padding: "42px 48px 34px",
+    position: "relative",
+    overflow: "visible",
+    background: "#FFFFFF",
+    color: "#25292D",
+    fontFamily: "'Open Sans', Arial, sans-serif",
+    fontSize: "10px",
+    lineHeight: 1.5,
+    boxSizing: "border-box"
+  },
+  header: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "20px" },
+  headerLeft: { display: "flex", alignItems: "center", gap: "13px", width: "64%", minWidth: 0 },
+  logo: { width: "66px", height: "66px", objectFit: "contain", flexShrink: 0 },
+  companyBlock: { minWidth: 0 },
+  companyName: { color: "#17191B", fontSize: "16px", lineHeight: 1.2, fontWeight: 800, letterSpacing: "-0.45px", whiteSpace: "nowrap" },
+  companySuffix: { fontWeight: 600, fontSize: "13px" },
+  companyDescriptor: { marginTop: "4px", color: "#8B7200", fontSize: "6.7px", fontWeight: 700, letterSpacing: "0.45px" },
+  companyData: { display: "flex", flexDirection: "column", gap: "2px", marginTop: "8px", color: "#697078", fontSize: "7px" },
+  headerRight: { width: "34%", textAlign: "right" },
+  documentEyebrow: { color: "#8B9299", fontSize: "6.5px", fontWeight: 700, letterSpacing: "1.1px" },
+  documentTitle: { marginTop: "1px", color: "#17191B", fontSize: "27px", fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.8px" },
+  documentNumber: { marginTop: "7px", color: "#25292D", fontSize: "11px", fontWeight: 700, letterSpacing: "0.4px" },
+  documentDate: { marginTop: "3px", color: "#697078", fontSize: "7.5px" },
+  yellowRule: { height: "3px", marginTop: "18px", marginBottom: "23px", background: "#E5C52E" },
+  clientSection: { marginBottom: "25px" },
+  kicker: { color: "#8B9299", fontSize: "7px", fontWeight: 700, letterSpacing: "1.15px" },
+  clientName: { marginTop: "3px", marginBottom: "10px", color: "#17191B", fontSize: "17px", fontWeight: 700, letterSpacing: "-0.3px" },
+  clientGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: "1px solid #BFC4C9", borderBottom: "1px solid #BFC4C9" },
+  clientCell: { display: "flex", flexDirection: "column", gap: "3px", padding: "8px 10px 8px 0", minHeight: "42px", borderBottom: "1px solid #E7E9EB" },
+  fieldLabel: { color: "#8B9299", fontSize: "6.4px", fontWeight: 700, letterSpacing: "0.7px" },
+  fieldValue: { color: "#343A40", fontSize: "8.5px", fontWeight: 600, overflowWrap: "anywhere" },
+  itemsSection: { marginBottom: "22px" },
+  sectionHeading: { display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" },
+  sectionNumber: { color: "#A18400", fontSize: "8px", fontWeight: 800, letterSpacing: "0.5px" },
+  sectionTitle: { color: "#30363C", fontSize: "8px", fontWeight: 800, letterSpacing: "0.8px" },
+  sectionLine: { flex: 1, height: "1px", background: "#D9DDE0", marginLeft: "4px" },
+  table: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed" },
+  th: { padding: "9px 7px", background: "#292D31", color: "#FFFFFF", borderTop: "2px solid #E5C52E", fontSize: "6.8px", fontWeight: 700, letterSpacing: "0.25px" },
+  td: { padding: "9px 7px", borderBottom: "1px solid #E0E3E6", color: "#4A5158", fontSize: "7.8px", verticalAlign: "top", lineHeight: 1.5 },
+  description: { color: "#292F34", fontWeight: 600, overflowWrap: "anywhere" },
+  itemCount: { display: "flex", justifyContent: "flex-end", padding: "6px 2px", color: "#858C93", fontSize: "6.3px", fontWeight: 700, letterSpacing: "0.55px" },
+  costSection: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "18px", marginBottom: "23px" },
+  costIntro: { width: "37%" },
+  costNote: { margin: "6px 0 0", color: "#7A828A", fontSize: "7.5px", lineHeight: 1.6 },
+  costTable: { width: "59%", borderTop: "1px solid #C9CDD1", borderBottom: "1px solid #C9CDD1" },
+  costRow: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", padding: "6px 8px", borderBottom: "1px solid #E8EAEC", color: "#656D75", fontSize: "7.7px" },
+  grandTotal: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginTop: "5px", padding: "11px 10px", background: "#25292D", borderLeft: "3px solid #E5C52E" },
+  grandTotalLabel: { color: "#E5C52E", fontSize: "7.2px", fontWeight: 800, letterSpacing: "0.4px" },
+  currencyNote: { marginTop: "3px", color: "#C2C7CC", fontSize: "6px" },
+  grandTotalValue: { color: "#FFFFFF", fontSize: "12px", fontWeight: 800, whiteSpace: "nowrap" },
+  conditionsSection: { marginTop: "8px" },
+  conditionTable: { borderTop: "1px solid #C9CDD1", borderBottom: "1px solid #C9CDD1" },
+  conditionRow: { display: "grid", gridTemplateColumns: "145px 1fr", gap: "12px", padding: "7px 0", borderBottom: "1px solid #E8EAEC" },
+  conditionLabel: { color: "#858C93", fontSize: "6.5px", fontWeight: 700, letterSpacing: "0.55px" },
+  conditionValue: { color: "#41484F", fontSize: "7.8px" },
+  observations: { marginTop: "11px" },
+  observationsText: { marginTop: "4px", padding: "8px 0", borderTop: "1px solid #E5E8EA", color: "#555D65", fontSize: "7.8px", lineHeight: 1.55, whiteSpace: "pre-line" },
+  footer: { marginTop: "27px", textAlign: "center" },
+  footerRule: { height: "1px", marginBottom: "9px", background: "#E5C52E" },
+  footerPhrase: { color: "#454C53", fontSize: "7px", fontWeight: 700, letterSpacing: "1px" },
+  footerCompany: { marginTop: "3px", color: "#9AA1A8", fontSize: "6px", letterSpacing: "0.5px" }
+}
 
-const thStyle = {
-  backgroundColor: "#000000", 
-  color: "#FFCC00", // Letras amarillas en fondo negro para resaltar
-  padding: "8px 10px",
-  fontSize: "10px",
-  fontWeight: "bold",
-  textTransform: "uppercase",
-  border: "none"
-};
-
-const tdStyle = {
-  padding: "10px",
-  borderBottom: "1px solid #e0e0e0",
-  fontSize: "11px",
-  verticalAlign: "middle",
-  wordWrap: "break-word"
-};
-
-const ResumenFila = ({ label, valor }) => (
-  <div
-    style={{
-      display: "table",
-      width: "100%",
-      padding: "8px 15px",
-      borderBottom: "1px solid #e0e0e0",
-      fontSize: "11px",
-      backgroundColor: "#ffffff",
-      boxSizing: "border-box"
-    }}
-  >
-    <div style={{ display: "table-cell", textAlign: "left", color: "#333333" }}>{label}</div>
-    <div style={{ display: "table-cell", textAlign: "right", fontWeight: "bold", color: "#000000" }}>{valor}</div>
-  </div>
-);
-
-export default CotizacionPDF;
+export default CotizacionPDF

@@ -1,122 +1,195 @@
-import { useNavigate } from "react-router-dom"
-import logo from "../assets/logo1.png"
 
-function Menu() {
-  const navigate = useNavigate()
+import { useNavigate } from "react-router-dom";
+import logo from "../assets/logo1.png";
+import "./Menu.css";
+
+const opciones = [
+  {
+    titulo: "Cotizador",
+    descripcion: "Elabora presupuestos y cotizaciones profesionales.",
+    icono: "calculator",
+    ruta: "/cotizador",
+    numero: "01"
+  },
+  {
+    titulo: "Clientes",
+    descripcion: "Administra el directorio de clientes y contactos.",
+    icono: "users",
+    ruta: "/clientes",
+    numero: "02"
+  },
+  {
+    titulo: "Nómina",
+    descripcion: "Gestiona empleados y comprobantes de pago.",
+    icono: "wallet",
+    ruta: "/nomina",
+    numero: "03"
+  },
+  {
+    titulo: "Cuentas de cobro",
+    descripcion: "Elabora y administra documentos de cobro.",
+    icono: "file",
+    ruta: "/CuentasCobro",
+    numero: "04"
+  }
+];
+
+function ModuleIcon({ type }) {
+  const paths = {
+    calculator: (
+      <>
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2" />
+      </>
+    ),
+    users: (
+      <>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="10" cy="7" r="4" />
+        <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </>
+    ),
+    wallet: (
+      <>
+        <rect x="3" y="5" width="18" height="15" rx="2" />
+        <path d="M3 9h18M16 14h2" />
+        <path d="M6 5V3h12v2" />
+      </>
+    ),
+    file: (
+      <>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6M8 13h8m-8 4h8" />
+      </>
+    )
+  };
 
   return (
-    <div
-      style={{
-        minHeight: "200vh",
-        background: "linear-gradient(160deg, #0a0a0a, #1c1c1c)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        padding: "20px",
-        fontFamily: "'Poppins', 'Inter', sans-serif",
-        color: "#fff"
-      }}
+    <svg
+      width="27"
+      height="27"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      {/* 🔹 ESTILOS GLOBALES DEL MENÚ */}
-      <style>{`
-        .grid-menu { 
-          display: grid; 
-          grid-template-columns: 1fr; 
-          gap: 20px; 
-          width: 100%; 
-          max-width: 900px; 
-          margin-top: 40px; 
-        }
-        
-        .card-menu { 
-          padding: 25px; 
-          border-radius: 20px; 
-          cursor: pointer; 
-          box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
-          transition: all 0.25s ease; 
-        }
-        
-        .card-menu:hover { 
-          transform: translateY(-4px); 
-          box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
-        }
-        
-        .card-menu:active { 
-          transform: scale(0.97); 
-        }
-        
-        .card-cotizador { background: linear-gradient(135deg, #FFD000, #ffb700); border: 1px solid rgba(255, 255, 255, 0.15); }
-        .card-clientes { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15);  }
-        .card-nomina { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15); }
-        .card-cuentacobro{ background: linear-gradient(135deg, #FFD000, #ffb700); border: 1px solid rgba(255, 255, 255, 0.15); }
-
-        /* Si la pantalla es grande (Tablet/PC), se ponen en columnas */
-        @media (min-width: 768px) {
-          .grid-menu { grid-template-columns: repeat(3, 1fr); }
-        }
-      `}</style>
-
-      {/* 🔹 HEADER */}
-      <div style={{ textAlign: "center", marginTop: "80px" }}>
-        <img
-          src={logo}
-          alt="Logo TGP"
-          style={{ width: "200px", marginBottom: "10px", filter: "drop-shadow(0 4px 10px rgba(255, 230, 0, 0.973))" }}
-        />
-        <h1 style={{ color: "#FFD000", margin: 0, fontWeight: "800", letterSpacing: "-0.5px" }}>
-          Sistema TGP
-        </h1>
-        <p style={{ color: "#aaa", fontSize: "14px", margin: "5px 0 0 0" }}>
-          Gestión empresarial integrada
-        </p>
-      </div>
-
-      {/* 🔹 TARJETAS */}
-      <div className="grid-menu">
-        
-        {/* 🔸 COTIZADOR */}
-        <div className="card-menu card-cotizador" onClick={() => navigate("/cotizador")}>
-          <h2 style={{ margin: 0, color: "#000", fontSize: "22px", fontWeight: "800" }}> Cotizador</h2>
-          <p style={{ margin: "8px 0 0 0", color: "#222", fontSize: "14px" }}>
-            Genera cotizaciones profesionales en segundos.
-          </p>
-        </div>
-
-        {/* 🔸 CLIENTES (NUEVO) */}
-        <div className="card-menu card-clientes" onClick={() => navigate("/clientes")}>
-          <h2 style={{ margin: 0, color: "#fff", fontSize: "22px", fontWeight: "800" }}> Clientes</h2>
-          <p style={{ margin: "8px 0 0 0", color: "#ccc", fontSize: "14px" }}>
-            Directorio y gestión de contactos comerciales.
-          </p>
-        </div>
-
-        {/* 🔸 NOMINA */}
-        <div className="card-menu card-nomina" onClick={() => navigate("/nomina")}>
-          <h2 style={{ margin: 0, color: "#fff", fontSize: "22px", fontWeight: "800" }}> Nómina</h2>
-          <p style={{ margin: "8px 0 0 0", color: "#ccc", fontSize: "14px" }}>
-            Administra empleados y genera comprobantes de pago.
-          </p>
-        </div>
-
-        {/* 🔸 Cuentas de Cobro */}
-        <div className="card-menu card-cuentacobro" onClick={() => navigate("/CuentasCobro")}>
-          <h2 style={{ margin: 0, color: "#000", fontSize: "22px", fontWeight: "800" }}> Cuentas de Cobro</h2>
-          <p style={{ margin: "10px 0 0 0", color: "#222", fontSize: "14px" }}>
-            Realiza y gestiona las cuentas de cobro.
-
-          </p>
-        </div>
-
-      </div>
-
-      {/* 🔹 FOOTER */}
-      <div style={{ marginTop: "auto", paddingTop: "40px" }}>
-        <p style={{ fontSize: "12px", color: "#555", fontWeight: "600", letterSpacing: "1px" }}>
-          © TGP CONSTRUCCIONES SAS
-        </p>
-      </div>
-    </div>
-  )
+      {paths[type]}
+    </svg>
+  );
 }
 
-export default Menu
+function Menu() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="tgp-container">
+
+      {/* HEADER */}
+      <header className="tgp-header">
+
+        <div className="tgp-logo-container">
+          <img src={logo} alt="Construcciones TGP" />
+        </div>
+
+        <div className="tgp-header-text">
+          <span className="tgp-eyebrow">
+            CONSTRUCCIONES TGP S.A.S.
+          </span>
+
+          <h1>
+            Sistema <span>TGP</span>
+          </h1>
+
+          <p>
+            Plataforma de gestión empresarial
+          </p>
+        </div>
+
+        <div className="tgp-header-decoration">
+          <div className="decoration-line" />
+          <span>GESTIÓN · CONTROL · CONSTRUCCIÓN</span>
+        </div>
+
+      </header>
+
+      {/* MAIN */}
+      <main className="tgp-main">
+
+        <div className="tgp-section-title">
+          <div>
+            <span className="section-label">
+              ÁREA DE TRABAJO
+            </span>
+
+            <h2>Menú principal</h2>
+
+            <p>
+              Selecciona el módulo al que deseas ingresar.
+            </p>
+          </div>
+
+          <div className="module-count">
+            <strong>04</strong>
+            <span>MÓDULOS</span>
+          </div>
+        </div>
+
+        {/* MODULES */}
+        <div className="tgp-grid">
+
+          {opciones.map((opcion) => (
+            <button
+              key={opcion.ruta}
+              className="tgp-card"
+              onClick={() => navigate(opcion.ruta)}
+            >
+
+              <div className="card-top">
+
+                <div className="card-icon">
+                  <ModuleIcon type={opcion.icono} />
+                </div>
+
+                <span className="card-number">
+                  {opcion.numero}
+                </span>
+
+              </div>
+
+              <div className="card-content">
+                <h3>{opcion.titulo}</h3>
+
+                <p>{opcion.descripcion}</p>
+              </div>
+
+              <div className="card-bottom">
+                <span>INGRESAR AL MÓDULO</span>
+                <span className="card-arrow">↗</span>
+              </div>
+
+              <div className="card-accent" />
+
+            </button>
+          ))}
+
+        </div>
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="tgp-footer">
+        <div>
+          <span className="footer-highlight">TGP</span>
+          <span> CONSTRUCCIONES S.A.S.</span>
+        </div>
+
+        <span>SISTEMA ADMINISTRATIVO</span>
+      </footer>
+
+    </div>
+  );
+}
+
+export default Menu;

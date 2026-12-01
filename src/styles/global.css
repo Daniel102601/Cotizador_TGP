@@ -1,33 +1,35 @@
-/* 🔹 Reset base limpio */
+
+/* RESET GLOBAL */
 * {
   box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
 }
 
 body {
   margin: 0;
   padding: 0;
+  min-width: 320px;
+  min-height: 100vh;
   font-family: 'Poppins', sans-serif;
-  background-color: #f4f6f8;
+  background-color: #F3F4F6;
   overflow-x: hidden;
 }
 
-/* 🔹 Inputs cómodos en móvil */
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  font-size: 16px; /* evita zoom automático en iPhone */
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  margin-bottom: 10px;
+/* CONTROLES GENERALES */
+input,
+select,
+textarea {
+  font-family: inherit;
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
-/* 🔹 Botones estilo app */
+/* BOTONES GENERALES */
 button {
-  width: 100%;
-  padding: 14px;
-  font-size: 16px;
-  border-radius: 10px;
-  border: none;
+  font-family: inherit;
   cursor: pointer;
   transition: 0.2s ease;
 }
