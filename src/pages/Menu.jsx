@@ -181,8 +181,8 @@ function Menu() {
       {/* FOOTER */}
       <footer className="tgp-footer">
         <div>
-          <span className="footer-highlight">TGP</span>
-          <span> CONSTRUCCIONES S.A.S.</span>
+          <span className="footer-highlight">CONSTRUCCIONES</span>
+          <span> TGP S.A.S.</span>
         </div>
 
         <span>SISTEMA ADMINISTRATIVO</span>
